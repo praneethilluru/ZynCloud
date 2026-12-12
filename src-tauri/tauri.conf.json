@@ -7,7 +7,7 @@
     "withGlobalTauri": true
   },
   "package": {
-    "productName": "ZynSilo",
+    "productName": "ZynCloud",
     "version": "../package.json"
   },
   "tauri": {
@@ -121,9 +121,9 @@
         "icons/icon.icns",
         "icons/icon.ico"
       ],
-      "identifier": "com.praneethilluru.zynsilo",
+      "identifier": "com.praneethilluru.zyncloud",
       "publisher": "Praneeth Reddy Illuru",
-      "longDescription": "Unlimited private cloud drive, media vault, and encrypted desktop sync.",
+      "longDescription": "Unlimited Telegram-powered private cloud drive, media vault, and encrypted desktop sync.",
       "macOS": {
         "entitlements": null,
         "exceptionDomain": "",
@@ -132,7 +132,7 @@
         "signingIdentity": null
       },
       "resources": [],
-      "shortDescription": "ZynSilo — Unlimited private cloud drive & encrypted vault.",
+      "shortDescription": "ZynCloud — Unlimited Telegram-powered cloud drive & encrypted vault.",
       "targets": "all",
       "windows": {
         "certificateThumbprint": null,
@@ -149,7 +149,7 @@
         "fullscreen": false,
         "resizable": true,
         "visible": true,
-        "title": "ZynSilo"
+        "title": "ZynCloud"
       }
     ]
   }

@@ -1,10 +1,16 @@
 (() => {
-  const desktop = window.zynsiloDesktop || null;
+  const desktop = window.zyncloudDesktop || null;
   const isDesktop = Boolean(desktop && desktop.isDesktop);
 
   // ---------- State & Storage ----------
-  const META_KEY = "zynsilo_meta_v2";
-  const PREFS_KEY = "zynsilo_prefs_v2";
+  const META_KEY = "zyncloud_meta_v2";
+  const PREFS_KEY = "zyncloud_prefs_v2";
+
+  const THEMES = [
+    { id: "clean-light", shortLabel: "Light", name: "Crisp Light" },
+    { id: "studio-dark", shortLabel: "Dark", name: "Studio Dark" },
+    { id: "midnight-blue", shortLabel: "Midnight", name: "Midnight Blue" },
+  ];
 
   const DEFAULT_FOLDERS = [
     { id: "all", name: "All Files", system: true },
@@ -24,6 +30,7 @@
   let currentViewMode = "grid"; // grid | list
   let heroFilter = "all";
   let syncLogs = [];
+  let tgAccountState = { connected: false, user: null, apiId: "" };
 
   function loadMeta() {
     try {
@@ -46,6 +53,9 @@
     } catch {}
     return {
       theme: "clean-light",
+      tgApiId: "",
+      tgPhone: "",
+      tgAccountAutoMirror: true,
       tgToken: "",
       tgChatId: "",
       tgAutoMirror: false,
@@ -61,7 +71,7 @@
   // ---------- IndexedDB Blob Store (Web fallback & cache) ----------
   function openDb() {
     return new Promise((resolve, reject) => {
-      const req = indexedDB.open("zynsilo_blobs_v2", 1);
+      const req = indexedDB.open("zyncloud_blobs_v2", 1);
       req.onupgradeneeded = () => {
         if (!req.result.objectStoreNames.contains("blobs")) {
           req.result.createObjectStore("blobs");
@@ -115,7 +125,7 @@
 
   // ---------- Helpers ----------
   function uid() {
-    return "zs_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 8);
+    return "zc_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 8);
   }
 
   function fmtBytes(bytes) {
@@ -201,7 +211,7 @@
     t.textContent = msg;
     t.classList.add("show");
     clearTimeout(t._timer);
-    t._timer = setTimeout(() => t.classList.remove("show"), 2800);
+    t._timer = setTimeout(() => t.classList.remove("show"), 3000);
   }
 
   function escapeHtml(s) {
@@ -216,32 +226,33 @@
       <defs>
         <linearGradient id="g1" x1="0" y1="0" x2="800" y2="450" gradientUnits="userSpaceOnUse">
           <stop offset="0%" stop-color="#0D44E8"/>
-          <stop offset="60%" stop-color="#174EF2"/>
+          <stop offset="55%" stop-color="#174EF2"/>
           <stop offset="100%" stop-color="#0F0F12"/>
         </linearGradient>
       </defs>
       <rect width="800" height="450" fill="url(#g1)"/>
-      <circle cx="620" cy="120" r="140" fill="#42AEF7" fill-opacity="0.24"/>
+      <circle cx="630" cy="120" r="145" fill="#42AEF7" fill-opacity="0.25"/>
       <rect x="70" y="90" width="660" height="270" rx="24" fill="rgba(255,255,255,0.12)" stroke="rgba(255,255,255,0.28)" stroke-width="2"/>
-      <text x="115" y="190" fill="#ffffff" font-family="sans-serif" font-size="44" font-weight="700">ZynSilo Private Vault</text>
-      <text x="115" y="242" fill="rgba(255,255,255,0.82)" font-family="sans-serif" font-size="22">Zero-Knowledge AES-256-GCM · Windows, macOS &amp; Web</text>
-      <rect x="115" y="280" width="210" height="40" rx="12" fill="#ffffff"/>
-      <text x="148" y="306" fill="#0D44E8" font-family="sans-serif" font-size="16" font-weight="700">Encrypted Sync Ready</text>
+      <text x="115" y="190" fill="#ffffff" font-family="sans-serif" font-size="44" font-weight="700">ZynCloud Drive</text>
+      <text x="115" y="242" fill="rgba(255,255,255,0.84)" font-family="sans-serif" font-size="22">Telegram MTProto + AES-256-GCM · Windows, macOS &amp; Web</text>
+      <rect x="115" y="280" width="230" height="40" rx="12" fill="#ffffff"/>
+      <text x="142" y="306" fill="#0D44E8" font-family="sans-serif" font-size="16" font-weight="700">Unlimited Cloud Ready</text>
     </svg>`;
 
-    const readmeTxt = `# ZynSilo Architecture Note\n\n- Storage Mode: Local IndexedDB / Desktop Native Disk Vault + Optional Telegram Cloud Mirror\n- Encryption: WebCrypto PBKDF2 (100,000 iterations, SHA-256) + AES-256-GCM\n- Desktop Platforms: Windows (.exe) & macOS (.dmg)\n- Developer: Praneeth Reddy Illuru\n`;
+    const readmeTxt = `# ZynCloud Architecture Note\n\n- Storage Mode: Telegram Account Saved Messages (MTProto) / Bot Channel + Local Disk Vault\n- Encryption: WebCrypto PBKDF2 (100,000 iterations, SHA-256) + AES-256-GCM\n- Desktop Platforms: Windows (.exe) & macOS (.dmg)\n- Developer: Praneeth Reddy Illuru\n`;
 
     const manifestJson = JSON.stringify({
-      vault: "ZynSilo",
+      vault: "ZynCloud",
       version: "2.0.0",
       cipher: "AES-256-GCM",
       kdf: "PBKDF2-SHA256",
+      backend: "Telegram MTProto + Bot API",
       dedup: "SHA-256",
     }, null, 2);
 
     const items = [
       {
-        name: "zynsilo-studio-card.svg",
+        name: "zyncloud-studio-card.svg",
         mime: "image/svg+xml",
         folderId: "media",
         starred: true,
@@ -288,12 +299,25 @@
     saveMeta();
   }
 
-  // ---------- Theme & Navigation ----------
-  function applyTheme(theme) {
-    prefs.theme = theme;
-    document.documentElement.setAttribute("data-theme", theme);
-    document.getElementById("themeSelect").value = theme;
+  // ---------- Animated Theme & Navigation ----------
+  function applyTheme(themeId, announce = false) {
+    const valid = THEMES.find((t) => t.id === themeId) || THEMES[0];
+    prefs.theme = valid.id;
+    document.documentElement.setAttribute("data-theme", valid.id);
+
+    const lbl = document.getElementById("themeToggleLabel");
+    const btn = document.getElementById("themeToggleBtn");
+    if (lbl) lbl.textContent = valid.shortLabel;
+    if (btn) btn.title = `Theme: ${valid.name} (click to switch)`;
+
     savePrefs();
+    if (announce) showToast(`Theme: ${valid.name}`);
+  }
+
+  function cycleTheme() {
+    const idx = THEMES.findIndex((t) => t.id === prefs.theme);
+    const next = THEMES[(idx + 1) % THEMES.length];
+    applyTheme(next.id, true);
   }
 
   function switchTab(tab) {
@@ -303,39 +327,233 @@
     renderAll();
   }
 
-  // ---------- Telegram Bridge ----------
-  async function mirrorToTelegram(fileRecord, base64Data) {
-    if (!prefs.tgToken || !prefs.tgChatId) return false;
+  // ---------- Telegram Connection State & Auth UI ----------
+  function syncTelegramInputs() {
+    const tokenEl = document.getElementById("tgTokenInput");
+    const chatEl = document.getElementById("tgChatInput");
+    const autoEl = document.getElementById("tgAutoMirrorCheck");
+    const mToken = document.getElementById("modalBotTokenInput");
+    const mChat = document.getElementById("modalBotChatInput");
+    const mAuto = document.getElementById("modalBotMirrorCheck");
+    if (tokenEl) tokenEl.value = prefs.tgToken || "";
+    if (chatEl) chatEl.value = prefs.tgChatId || "";
+    if (autoEl) autoEl.checked = Boolean(prefs.tgAutoMirror);
+    if (mToken) mToken.value = prefs.tgToken || "";
+    if (mChat) mChat.value = prefs.tgChatId || "";
+    if (mAuto) mAuto.checked = Boolean(prefs.tgAutoMirror);
+
+    const apiEl = document.getElementById("tgApiIdInput");
+    const phoneEl = document.getElementById("tgPhoneInput");
+    const accAutoEl = document.getElementById("tgAccountAutoMirrorCheck");
+    if (apiEl && !apiEl.value && prefs.tgApiId) apiEl.value = prefs.tgApiId;
+    if (phoneEl && !phoneEl.value && prefs.tgPhone) phoneEl.value = prefs.tgPhone;
+    if (accAutoEl) accAutoEl.checked = prefs.tgAccountAutoMirror !== false;
+  }
+
+  function updateTelegramUI() {
+    const navBtn = document.getElementById("tgAccountBtn");
+    const navLbl = document.getElementById("tgAccountBtnLabel");
+    const heroLbl = document.getElementById("heroConnectTgLabel");
+    const bentoBadge = document.getElementById("bentoTgBadge");
+    const bentoBtn = document.getElementById("bentoConnectTgBtn");
+    const settingsBox = document.getElementById("settingsTgAccountSummary");
+    const tierEl = document.getElementById("sidebarCloudTier");
+    const connectedCard = document.getElementById("tgAccountConnectedCard");
+    const loginForm = document.getElementById("tgAccountLoginForm");
+    const webNotice = document.getElementById("tgWebNotice");
+
+    const hasAccount = Boolean(tgAccountState.connected && tgAccountState.user);
+    const hasBot = Boolean(prefs.tgToken && prefs.tgChatId);
+    const userDisplay = hasAccount
+      ? (tgAccountState.user.username ? `@${tgAccountState.user.username}` : tgAccountState.user.firstName || tgAccountState.user.phone || "Telegram User")
+      : "";
+
+    if (hasAccount) {
+      navBtn.classList.add("connected");
+      navLbl.textContent = userDisplay;
+      heroLbl.textContent = `Connected: ${userDisplay} (Manage)`;
+      bentoBadge.textContent = "Account Connected";
+      bentoBadge.classList.add("online");
+      bentoBtn.textContent = "Manage Saved Messages →";
+      settingsBox.innerHTML = `<strong style="color:var(--success);">● Signed in as ${escapeHtml(tgAccountState.user.firstName || "User")}</strong> ${tgAccountState.user.username ? `(@${escapeHtml(tgAccountState.user.username)})` : ""} · <span class="mono">${escapeHtml(tgAccountState.user.phone || "")}</span>. Uploads mirror directly to your <strong>Saved Messages</strong>.`;
+      if (tierEl) tierEl.textContent = `Synced to ${userDisplay} (Saved Messages)`;
+    } else if (hasBot) {
+      navBtn.classList.add("connected");
+      navLbl.textContent = "Bot Cloud Linked";
+      heroLbl.textContent = "Bot Channel Connected (Manage)";
+      bentoBadge.textContent = "Bot Connected";
+      bentoBadge.classList.add("online");
+      bentoBtn.textContent = "Manage Telegram Bridge →";
+      settingsBox.innerHTML = `<strong style="color:var(--success);">● Bot Channel Active</strong> (Chat ID: <span class="mono">${escapeHtml(prefs.tgChatId)}</span>). Sign in with Phone OTP in Desktop App anytime for personal Saved Messages.`;
+      if (tierEl) tierEl.textContent = `Telegram Bot Channel (${prefs.tgChatId})`;
+    } else {
+      navBtn.classList.remove("connected");
+      navLbl.textContent = "Connect Telegram";
+      heroLbl.textContent = "Connect Telegram Account";
+      bentoBadge.textContent = "Not Connected";
+      bentoBadge.classList.remove("online");
+      bentoBtn.textContent = "Sign In to Telegram →";
+      settingsBox.textContent = "Not connected yet. Click below to sign in with Phone + OTP or Bot Token.";
+      if (tierEl) tierEl.textContent = "Connect Telegram for Cloud Sync";
+    }
+
+    if (connectedCard && loginForm) {
+      connectedCard.style.display = hasAccount ? "block" : "none";
+      loginForm.style.display = hasAccount ? "none" : "block";
+      if (hasAccount) {
+        const u = tgAccountState.user;
+        document.getElementById("tgConnectedIdentity").textContent = `${u.firstName || ""} ${u.lastName || ""}`.trim() || u.phone || "Telegram Account";
+        document.getElementById("tgConnectedSub").textContent = `${u.username ? "@" + u.username + " · " : ""}${u.phone || ""} · Saved Messages ("me")`;
+      }
+    }
+
+    if (webNotice) {
+      webNotice.style.display = isDesktop ? "none" : "block";
+    }
+  }
+
+  async function refreshTgStatus() {
+    if (!isDesktop) {
+      updateTelegramUI();
+      return;
+    }
     try {
-      let json;
-      if (isDesktop) {
-        json = await desktop.telegramRequest({
-          token: prefs.tgToken,
-          method: "sendDocument",
-          chatId: prefs.tgChatId,
-          filename: fileRecord.encrypted ? `${fileRecord.name}.zynsilo` : fileRecord.name,
+      const res = await desktop.tgStatus();
+      tgAccountState = res || { connected: false, user: null };
+    } catch {
+      tgAccountState = { connected: false, user: null };
+    }
+    updateTelegramUI();
+  }
+
+  function switchTgModalTab(tab) {
+    const isAcc = tab === "account";
+    document.getElementById("tgSegAccountBtn").classList.toggle("active", isAcc);
+    document.getElementById("tgSegBotBtn").classList.toggle("active", !isAcc);
+    document.getElementById("tgAuthPanelAccount").style.display = isAcc ? "block" : "none";
+    document.getElementById("tgAuthPanelBot").style.display = isAcc ? "none" : "block";
+  }
+
+  function openTgAuthModal(segment = "account") {
+    syncTelegramInputs();
+    updateTelegramUI();
+    switchTgModalTab(segment);
+    document.getElementById("tgAuthModal").classList.add("open");
+  }
+
+  function closeTgAuthModal() {
+    document.getElementById("tgAuthModal").classList.remove("open");
+  }
+
+  async function loadSavedMessagesIntoModal() {
+    const listEl = document.getElementById("tgSavedList");
+    if (!isDesktop || !tgAccountState.connected) {
+      openTgAuthModal("account");
+      return;
+    }
+    listEl.innerHTML = `<div style="font-size:12px; color:var(--ink-muted);">Loading files from Telegram Saved Messages...</div>`;
+    const res = await desktop.tgListSaved();
+    if (!res.ok) {
+      listEl.innerHTML = `<div style="font-size:12px; color:var(--danger);">${escapeHtml(res.error || "Could not load Saved Messages.")}</div>`;
+      return;
+    }
+    if (!res.items.length) {
+      listEl.innerHTML = `<div style="font-size:12px; color:var(--ink-muted);">No documents found in recent Saved Messages.</div>`;
+      return;
+    }
+    listEl.innerHTML = "";
+    for (const item of res.items) {
+      const row = document.createElement("div");
+      row.style.cssText = "display:flex; justify-content:space-between; align-items:center; gap:10px; padding:8px 10px; border-radius:10px; background:var(--surface); border:1px solid var(--ring);";
+      row.innerHTML = `
+        <div style="min-width:0;">
+          <div style="font-size:12.5px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(item.name)}</div>
+          <div class="mono" style="font-size:11px; color:var(--ink-muted);">${fmtBytes(item.size)} · Msg #${item.messageId}</div>
+        </div>
+        <button type="button" class="mini-btn act-import">Import</button>
+      `;
+      row.querySelector(".act-import").addEventListener("click", async (e) => {
+        const btn = e.target;
+        btn.disabled = true;
+        btn.textContent = "Pulling...";
+        const dl = await desktop.tgDownloadSaved(item.messageId);
+        if (!dl.ok) {
+          btn.disabled = false;
+          btn.textContent = "Retry";
+          showToast(dl.error || "Download failed.");
+          return;
+        }
+        await ingestFilePayload({
+          name: item.name,
+          mime: item.mimeType,
+          size: item.size,
+          base64: dl.base64,
+          skipMirror: true,
+          preMirrored: true,
+        });
+        btn.textContent = "Imported ✓";
+        renderAll();
+        showToast(`Imported ${item.name} from Telegram Saved Messages!`);
+      });
+      listEl.appendChild(row);
+    }
+  }
+
+  // ---------- Telegram Bridge Mirror ----------
+  async function mirrorToTelegram(fileRecord, base64Data) {
+    let mirrored = false;
+
+    // 1) Priority: Signed-in Telegram Account (Saved Messages "me")
+    if (isDesktop && tgAccountState.connected) {
+      try {
+        const res = await desktop.tgUploadSaved({
+          name: fileRecord.encrypted ? `${fileRecord.name}.zyncloud` : fileRecord.name,
           base64: base64Data,
         });
-      } else {
-        const form = new FormData();
-        form.append("chat_id", prefs.tgChatId);
-        form.append("document", new Blob([base64ToUint8(base64Data)]), fileRecord.name);
-        const resp = await fetch(`https://api.telegram.org/bot${prefs.tgToken}/sendDocument`, { method: "POST", body: form });
-        json = await resp.json();
+        if (res && res.ok) {
+          fileRecord.telegramMirrored = true;
+          saveMeta();
+          mirrored = true;
+        }
+      } catch {
+        // fallback below
       }
-      if (json && json.ok) {
-        fileRecord.telegramMirrored = true;
-        saveMeta();
-        return true;
-      }
-    } catch {
-      // ignore offline
     }
-    return false;
+
+    // 2) Secondary / Web mode: Bot Token + Private Channel ID
+    if (!mirrored && prefs.tgToken && prefs.tgChatId) {
+      try {
+        let json;
+        if (isDesktop) {
+          json = await desktop.telegramRequest({
+            token: prefs.tgToken,
+            method: "sendDocument",
+            chatId: prefs.tgChatId,
+            filename: fileRecord.encrypted ? `${fileRecord.name}.zyncloud` : fileRecord.name,
+            base64: base64Data,
+          });
+        } else {
+          const form = new FormData();
+          form.append("chat_id", prefs.tgChatId);
+          form.append("document", new Blob([base64ToUint8(base64Data)]), fileRecord.name);
+          const resp = await fetch(`https://api.telegram.org/bot${prefs.tgToken}/sendDocument`, { method: "POST", body: form });
+          json = await resp.json();
+        }
+        if (json && json.ok) {
+          fileRecord.telegramMirrored = true;
+          saveMeta();
+          mirrored = true;
+        }
+      } catch {
+        // ignore offline
+      }
+    }
+
+    return mirrored;
   }
 
   // ---------- Ingestion ----------
-  async function ingestFilePayload({ name, mime, base64, size, sha256, folderId = null }) {
+  async function ingestFilePayload({ name, mime, base64, size, sha256, folderId = null, skipMirror = false, preMirrored = false }) {
     const bytes = base64ToUint8(base64);
     const hash = sha256 || (await sha256Hex(bytes));
     const targetFolder = folderId || (["all", "starred", "trash"].includes(currentFolder) ? "docs" : currentFolder);
@@ -359,13 +577,18 @@
       starred: false,
       encrypted: false,
       trashed: false,
-      telegramMirrored: false,
+      telegramMirrored: Boolean(preMirrored),
       createdAt: Date.now(),
     };
     state.files.unshift(rec);
     saveMeta();
 
-    if (prefs.tgAutoMirror && prefs.tgToken && prefs.tgChatId) {
+    const shouldMirror =
+      !skipMirror &&
+      ((isDesktop && tgAccountState.connected && prefs.tgAccountAutoMirror !== false) ||
+        (prefs.tgAutoMirror && prefs.tgToken && prefs.tgChatId));
+
+    if (shouldMirror) {
       await mirrorToTelegram(rec, base64);
     }
     return rec;
@@ -378,7 +601,7 @@
       for (const f of picked) {
         await ingestFilePayload(f);
       }
-      showToast(`Added ${picked.length} file(s) to ZynSilo Vault`);
+      showToast(`Added ${picked.length} file(s) to ZynCloud Vault`);
       if (currentTab === "overview") switchTab("drive");
       else renderAll();
     } else {
@@ -399,7 +622,7 @@
         base64: b64,
       });
     }
-    showToast(`Uploaded ${arr.length} file(s) locally`);
+    showToast(`Uploaded ${arr.length} file(s) to ZynCloud`);
     if (currentTab === "overview") switchTab("drive");
     else renderAll();
   }
@@ -415,7 +638,7 @@
     const el = document.getElementById("heroBentoCount");
     if (el) {
       const totalSz = fmtBytes(matching.reduce((s, f) => s + f.size, 0));
-      el.textContent = `${matching.length} matching item(s) · ${totalSz} indexed cleanly in ZynSilo Vault.`;
+      el.textContent = `${matching.length} matching item(s) · ${totalSz} indexed cleanly in ZynCloud Vault.`;
     }
   }
 
@@ -489,7 +712,7 @@
         <div class="file-thumb">
           ${f.category === "image" && !f.encrypted ? `<img alt="${escapeHtml(f.name)}" />` : `<span style="font-size:34px;">${fileIconFor(f)}</span>`}
           ${f.encrypted ? `<span class="file-badge-lock">🔒 AES-256</span>` : ""}
-          ${f.telegramMirrored ? `<span class="file-badge-cloud">✈ Cloud</span>` : ""}
+          ${f.telegramMirrored ? `<span class="file-badge-cloud">✈ Telegram</span>` : ""}
         </div>
         <div>
           <div class="file-name" title="${escapeHtml(f.name)}">${escapeHtml(f.name)}</div>
@@ -609,7 +832,7 @@
       <div class="stat-card"><div class="stat-label">Total Active Files</div><div class="stat-val">${active.length}</div></div>
       <div class="stat-card"><div class="stat-label">Vault Storage</div><div class="stat-val">${fmtBytes(totalBytes)}</div></div>
       <div class="stat-card"><div class="stat-label">AES-256 Locked</div><div class="stat-val">${encCount}</div></div>
-      <div class="stat-card"><div class="stat-label">Telegram Mirrored</div><div class="stat-val">${cloudCount}</div></div>
+      <div class="stat-card"><div class="stat-label">Telegram Synced</div><div class="stat-val">${cloudCount}</div></div>
     `;
 
     const cats = ["image", "video", "audio", "document", "archive"];
@@ -662,7 +885,7 @@
     } else {
       rtEl.textContent = "Browser Preview";
       countEl.textContent = "0 (Desktop Only)";
-      listEl.innerHTML = `<div style="font-size:13px; color:var(--ink-muted);">Native OS recursive folder watchers run inside the <strong>ZynSilo Windows &amp; macOS Desktop App</strong> (<code class="mono">npm run dev</code>). Manual drag-and-drop uploads work in both Web &amp; Desktop modes.</div>`;
+      listEl.innerHTML = `<div style="font-size:13px; color:var(--ink-muted);">Native OS recursive folder watchers run inside the <strong>ZynCloud Windows &amp; macOS Desktop App</strong> (<code class="mono">npm run dev</code>). Manual drag-and-drop uploads work in both Web &amp; Desktop modes.</div>`;
     }
 
     logEl.innerHTML = syncLogs.length
@@ -672,6 +895,7 @@
 
   function renderAll() {
     renderHeroBentoCount();
+    updateTelegramUI();
     if (currentTab === "drive") renderDrive();
     if (currentTab === "gallery") renderGallery();
     if (currentTab === "vault") renderVault();
@@ -679,7 +903,7 @@
     if (currentTab === "sync") void renderSyncView();
   }
 
-  // ---------- Modals & Actions ----------
+  // ---------- Preview & Encrypt Modals ----------
   function closePreview() {
     document.getElementById("previewModal").classList.remove("open");
   }
@@ -742,17 +966,19 @@
       </div>
       <div style="margin-top:14px; display:flex; gap:8px; flex-wrap:wrap;">
         <button id="modalSaveBtn" class="cs-btn cs-btn-sm cs-btn-primary">Save Copy</button>
-        <button id="modalTgBtn" class="cs-btn cs-btn-sm cs-btn-secondary">Mirror to Telegram</button>
+        <button id="modalTgBtn" class="cs-btn cs-btn-sm cs-btn-secondary">Upload to Telegram</button>
       </div>`;
 
     body.querySelector("#modalSaveBtn").addEventListener("click", () => downloadOrSaveFile(f));
     body.querySelector("#modalTgBtn").addEventListener("click", async () => {
-      if (!prefs.tgToken || !prefs.tgChatId) {
-        showToast("Configure Telegram Bot Token & Chat ID in Settings first.");
+      if (!tgAccountState.connected && (!prefs.tgToken || !prefs.tgChatId)) {
+        closePreview();
+        openTgAuthModal("account");
+        showToast("Connect your Telegram account or bot first.");
         return;
       }
       const ok = await mirrorToTelegram(f, b64);
-      showToast(ok ? `Mirrored ${f.name} to Telegram!` : "Telegram upload failed (check Bot Token/Chat ID).");
+      showToast(ok ? `Synced ${f.name} to Telegram!` : "Telegram upload failed (check connection/credentials).");
       renderAll();
     });
   }
@@ -764,7 +990,7 @@
     title.textContent = f.encrypted ? `Decrypt ${f.name}` : `Encrypt ${f.name} (AES-256-GCM)`;
     modal.classList.add("open");
 
-    body.innerHTML = `<p style="font-size:13px; color:var(--ink-muted); margin-top:0;">Enter passphrase (${f.encrypted ? "used to lock this file" : "remember it — ZynSilo does not store passphrases"}):</p>
+    body.innerHTML = `<p style="font-size:13px; color:var(--ink-muted); margin-top:0;">Enter passphrase (${f.encrypted ? "used to lock this file" : "remember it — ZynCloud does not store passphrases"}):</p>
       <div style="display:flex; gap:8px;">
         <input id="cryptoPassInput" class="cs-input" type="password" placeholder="Passphrase..." style="flex:1;" />
         <button id="cryptoConfirmBtn" class="cs-btn cs-btn-sm cs-btn-primary">${f.encrypted ? "Unlock" : "Lock File"}</button>
@@ -826,13 +1052,15 @@
     const query = q.trim().toLowerCase();
     const res = document.getElementById("cmdResults");
     const entries = [
+      { label: "Connect / Manage Telegram Account", action: () => openTgAuthModal("account") },
       ...["overview", "drive", "gallery", "vault", "sync", "analytics", "settings"].map((t) => ({
         label: `Go to: ${t.toUpperCase()}`,
         action: () => switchTab(t),
       })),
-      { label: "Theme: Crisp Light", action: () => applyTheme("clean-light") },
-      { label: "Theme: Studio Dark", action: () => applyTheme("studio-dark") },
-      { label: "Theme: Midnight Blue", action: () => applyTheme("midnight-blue") },
+      ...THEMES.map((t) => ({
+        label: `Theme: ${t.name}`,
+        action: () => applyTheme(t.id, true),
+      })),
       ...state.files
         .filter((f) => !f.trashed)
         .map((f) => ({
@@ -856,7 +1084,8 @@
 
   // ---------- Init & Bindings ----------
   async function init() {
-    applyTheme(prefs.theme || "clean-light");
+    applyTheme(prefs.theme || "clean-light", false);
+    syncTelegramInputs();
 
     if (isDesktop) {
       const info = await desktop.getInfo();
@@ -876,19 +1105,16 @@
       });
     }
 
-    document.getElementById("tgTokenInput").value = prefs.tgToken || "";
-    document.getElementById("tgChatInput").value = prefs.tgChatId || "";
-    document.getElementById("tgAutoMirrorCheck").checked = Boolean(prefs.tgAutoMirror);
-
     await ensureStarterSamples();
+    await refreshTgStatus();
     renderAll();
 
-    // Navigation & clicks
+    // Navigation & Theme Toggle Icon
     document.querySelectorAll("[data-tab]").forEach((el) => el.addEventListener("click", () => switchTab(el.dataset.tab)));
     document.querySelectorAll("[data-nav]").forEach((el) => el.addEventListener("click", () => switchTab(el.dataset.nav)));
     document.querySelectorAll("[data-jump]").forEach((el) => el.addEventListener("click", () => switchTab(el.dataset.jump)));
 
-    document.getElementById("themeSelect").addEventListener("change", (e) => applyTheme(e.target.value));
+    document.getElementById("themeToggleBtn").addEventListener("click", cycleTheme);
     document.getElementById("navUploadBtn").addEventListener("click", handleUploadFlow);
     document.getElementById("driveUploadBtn").addEventListener("click", handleUploadFlow);
     document.getElementById("dropzone").addEventListener("click", handleUploadFlow);
@@ -897,6 +1123,123 @@
       e.target.value = "";
     });
 
+    // Telegram Modal Triggers
+    document.getElementById("tgAccountBtn").addEventListener("click", () => openTgAuthModal("account"));
+    document.getElementById("heroConnectTgBtn").addEventListener("click", () => openTgAuthModal("account"));
+    document.getElementById("bentoConnectTgBtn").addEventListener("click", () => openTgAuthModal("account"));
+    document.getElementById("settingsOpenTgModalBtn").addEventListener("click", () => openTgAuthModal("account"));
+    document.getElementById("driveSyncSavedBtn").addEventListener("click", () => {
+      openTgAuthModal("account");
+      if (isDesktop && tgAccountState.connected) void loadSavedMessagesIntoModal();
+    });
+    document.getElementById("closeTgModalBtn").addEventListener("click", closeTgAuthModal);
+    document.getElementById("tgAuthModal").addEventListener("click", (e) => {
+      if (e.target.id === "tgAuthModal") closeTgAuthModal();
+    });
+    document.getElementById("tgSegAccountBtn").addEventListener("click", () => switchTgModalTab("account"));
+    document.getElementById("tgSegBotBtn").addEventListener("click", () => switchTgModalTab("bot"));
+    document.getElementById("openMyTelegramBtn").addEventListener("click", () => {
+      if (isDesktop) void desktop.openExternal("https://my.telegram.org/apps");
+      else window.open("https://my.telegram.org/apps", "_blank", "noopener");
+    });
+
+    // Telegram Phone OTP Handlers
+    document.getElementById("tgSendOtpBtn").addEventListener("click", async () => {
+      const statusEl = document.getElementById("tgAccountStatusMsg");
+      if (!isDesktop) {
+        statusEl.textContent = "Phone MTProto login requires the ZynCloud Desktop App (Windows/macOS). Switch to 'Bot Token + Channel' for browser uploads.";
+        return;
+      }
+      const apiId = document.getElementById("tgApiIdInput").value.trim();
+      const apiHash = document.getElementById("tgApiHashInput").value.trim();
+      const phoneNumber = document.getElementById("tgPhoneInput").value.trim();
+      prefs.tgApiId = apiId;
+      prefs.tgPhone = phoneNumber;
+      savePrefs();
+
+      statusEl.textContent = "Connecting to Telegram MTProto & requesting OTP...";
+      const res = await desktop.tgSendCode({ apiId, apiHash, phoneNumber });
+      if (!res.ok) {
+        statusEl.textContent = `Error: ${res.error}`;
+        return;
+      }
+      document.getElementById("tgOtpStepBox").style.display = "block";
+      statusEl.textContent = res.isCodeViaApp
+        ? "Code sent inside your Telegram app! Enter it above."
+        : "SMS verification code sent! Enter it above.";
+      document.getElementById("tgOtpCodeInput").focus();
+    });
+
+    document.getElementById("tgVerifyOtpBtn").addEventListener("click", async () => {
+      const statusEl = document.getElementById("tgAccountStatusMsg");
+      if (!isDesktop) return;
+      const phoneCode = document.getElementById("tgOtpCodeInput").value.trim();
+      const password = document.getElementById("tg2faPassInput").value;
+      statusEl.textContent = "Verifying OTP with Telegram...";
+      const res = await desktop.tgSignIn({ phoneCode, password });
+      if (!res.ok) {
+        statusEl.textContent = res.needsPassword
+          ? "Two-step verification enabled: enter your 2FA password above and click Verify again."
+          : `Error: ${res.error}`;
+        if (res.needsPassword) document.getElementById("tg2faPassInput").focus();
+        return;
+      }
+      statusEl.textContent = "";
+      document.getElementById("tgOtpStepBox").style.display = "none";
+      tgAccountState = { connected: true, user: res.user };
+      updateTelegramUI();
+      showToast(`Signed in to Telegram (${res.user?.firstName || "Account"})!`);
+    });
+
+    document.getElementById("tgLogoutBtn").addEventListener("click", async () => {
+      if (!isDesktop) return;
+      await desktop.tgLogout();
+      tgAccountState = { connected: false, user: null };
+      document.getElementById("tgSavedList").innerHTML = "";
+      updateTelegramUI();
+      showToast("Disconnected Telegram account.");
+    });
+
+    document.getElementById("tgAccountAutoMirrorCheck").addEventListener("change", (e) => {
+      prefs.tgAccountAutoMirror = e.target.checked;
+      savePrefs();
+    });
+
+    document.getElementById("tgImportSavedBtn").addEventListener("click", () => {
+      void loadSavedMessagesIntoModal();
+    });
+
+    // Modal Bot Token Sync
+    document.getElementById("modalSaveBotBtn").addEventListener("click", () => {
+      prefs.tgToken = document.getElementById("modalBotTokenInput").value.trim();
+      prefs.tgChatId = document.getElementById("modalBotChatInput").value.trim();
+      prefs.tgAutoMirror = document.getElementById("modalBotMirrorCheck").checked;
+      savePrefs();
+      syncTelegramInputs();
+      updateTelegramUI();
+      document.getElementById("modalBotStatusMsg").textContent = "Bot Bridge saved locally.";
+      showToast("Saved Telegram Bot Channel Bridge.");
+    });
+
+    document.getElementById("modalTestBotBtn").addEventListener("click", async () => {
+      const token = document.getElementById("modalBotTokenInput").value.trim();
+      const out = document.getElementById("modalBotStatusMsg");
+      if (!token) {
+        out.textContent = "Enter a Bot Token first.";
+        return;
+      }
+      out.textContent = "Testing api.telegram.org...";
+      try {
+        const res = isDesktop
+          ? await desktop.telegramRequest({ token, method: "getMe" })
+          : await (await fetch(`https://api.telegram.org/bot${token}/getMe`)).json();
+        out.textContent = res.ok ? `Connected Bot: @${res.result.username}` : `Error: ${res.description || "Unauthorized"}`;
+      } catch {
+        out.textContent = "Network error reaching api.telegram.org.";
+      }
+    });
+
+    // Drag & Drop
     const dz = document.getElementById("dropzone");
     dz.addEventListener("dragover", (e) => {
       e.preventDefault();
@@ -952,7 +1295,7 @@
     // Desktop sync actions
     document.getElementById("addWatchFolderBtn").addEventListener("click", async () => {
       if (!isDesktop) {
-        showToast("Launch the ZynSilo Desktop App (npm run dev) to attach local OS folders.");
+        showToast("Launch the ZynCloud Desktop App (npm run dev) to attach local OS folders.");
         return;
       }
       await desktop.addWatchFolder();
@@ -980,6 +1323,8 @@
       prefs.tgChatId = document.getElementById("tgChatInput").value.trim();
       prefs.tgAutoMirror = document.getElementById("tgAutoMirrorCheck").checked;
       savePrefs();
+      syncTelegramInputs();
+      updateTelegramUI();
       showToast("Saved Telegram Cloud Bridge settings.");
     });
     document.getElementById("testTgBtn").addEventListener("click", async () => {
@@ -995,7 +1340,7 @@
           ? await desktop.telegramRequest({ token, method: "getMe" })
           : await (await fetch(`https://api.telegram.org/bot${token}/getMe`)).json();
         out.textContent = res.ok ? `Connected: @${res.result.username}` : `Error: ${res.description || "Unauthorized"}`;
-      } catch (e) {
+      } catch {
         out.textContent = "Network error reaching api.telegram.org.";
       }
     });
@@ -1010,7 +1355,7 @@
       const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
-      a.download = "zynsilo-vault-index.json";
+      a.download = "zyncloud-vault-index.json";
       a.click();
     });
     document.getElementById("resetDemoBtn").addEventListener("click", async () => {
@@ -1039,6 +1384,7 @@
       } else if (e.key === "Escape") {
         closePreview();
         closeCmdPalette();
+        closeTgAuthModal();
       }
     });
   }

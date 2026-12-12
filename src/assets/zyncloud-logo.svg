@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" fill="none">
+  <defs>
+    <linearGradient id="zc-bg" x1="10" y1="6" x2="118" y2="122" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#2563EB"/>
+      <stop offset="50%" stop-color="#0D44E8"/>
+      <stop offset="100%" stop-color="#06164D"/>
+    </linearGradient>
+    <radialGradient id="zc-glow" cx="0.32" cy="0.22" r="0.65">
+      <stop offset="0%" stop-color="#60A5FA" stop-opacity="0.72"/>
+      <stop offset="100%" stop-color="#60A5FA" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="zc-cloud-top" x1="36" y1="36" x2="94" y2="88" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#DBEAFE"/>
+    </linearGradient>
+    <linearGradient id="zc-ribbon" x1="42" y1="54" x2="88" y2="92" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38BDF8"/>
+      <stop offset="100%" stop-color="#60A5FA"/>
+    </linearGradient>
+  </defs>
+  <!-- Squircle Container -->
+  <rect x="6" y="6" width="116" height="116" rx="28" fill="url(#zc-bg)"/>
+  <rect x="6" y="6" width="116" height="116" rx="28" fill="url(#zc-glow)"/>
+  <rect x="7" y="7" width="114" height="114" rx="27" stroke="rgba(255,255,255,0.28)" stroke-width="2"/>
+
+  <!-- Sculpted Modern Cloud Silhouette -->
+  <path d="M44 86H86C94.8366 86 102 78.8366 102 70C102 61.9645 96.0715 55.3144 88.3471 54.1704C85.6416 42.6075 75.265 34 62.875 34C48.4631 34 36.78 45.6831 36.78 60.095C36.78 60.6258 36.7959 61.1528 36.8271 61.6756C30.6929 63.6798 26.25 69.4426 26.25 76.25C26.25 81.6348 29.8 86 35.5 86H44Z" fill="url(#zc-cloud-top)"/>
+
+  <!-- Sleek Precision Z-Bolt / Infinity Sync Cutout Inside Cloud -->
+  <path d="M51 54H77L56 75H78" stroke="#0D44E8" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="78" cy="54" r="3.5" fill="url(#zc-ribbon)"/>
+  <circle cx="51" cy="75" r="3.5" fill="url(#zc-ribbon)"/>
+</svg>

@@ -1,7 +1,7 @@
 [package]
-name = "zynsilo"
+name = "zyncloud"
 version = "2.0.0"
-description = "ZynSilo — Unlimited private cloud drive, media vault, and encrypted desktop sync."
+description = "ZynCloud — Unlimited Telegram-powered cloud drive, media vault, and encrypted desktop sync."
 authors = ["Praneeth Reddy Illuru"]
 license = "MIT"
 repository = "https://github.com/praneethilluru/UnlimCloud"

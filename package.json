@@ -1,6 +1,6 @@
 {
-  "name": "zynsilo",
-  "productName": "ZynSilo",
+  "name": "zyncloud",
+  "productName": "ZynCloud",
   "version": "2.0.0",
   "private": true,
   "type": "module",
@@ -20,9 +20,10 @@
     "icons": "node scripts/check-assets.mjs"
   },
   "build": {
-    "appId": "com.praneethilluru.zynsilo",
-    "productName": "ZynSilo",
+    "appId": "com.praneethilluru.zyncloud",
+    "productName": "ZynCloud",
     "copyright": "Copyright © 2026 Praneeth Reddy Illuru",
+    "npmRebuild": false,
     "directories": {
       "output": "release",
       "buildResources": "build"
@@ -36,14 +37,18 @@
       "target": [
         {
           "target": "nsis",
-          "arch": ["x64"]
+          "arch": [
+            "x64"
+          ]
         },
         {
           "target": "portable",
-          "arch": ["x64"]
+          "arch": [
+            "x64"
+          ]
         }
       ],
-      "icon": "src-tauri/icons/icon.ico"
+      "icon": "build/icon.ico"
     },
     "nsis": {
       "oneClick": false,
@@ -52,25 +57,34 @@
     },
     "mac": {
       "category": "public.app-category.utilities",
-      "icon": "src-tauri/icons/icon.icns",
+      "icon": "build/icon.png",
       "darkModeSupport": true,
       "target": [
         {
           "target": "dmg",
-          "arch": ["universal", "arm64", "x64"]
+          "arch": [
+            "universal",
+            "arm64",
+            "x64"
+          ]
         },
         {
           "target": "zip",
-          "arch": ["universal"]
+          "arch": [
+            "universal"
+          ]
         }
       ]
     },
     "dmg": {
-      "title": "ZynSilo ${version}"
+      "title": "ZynCloud ${version}"
     }
   },
   "devDependencies": {
     "electron": "^35.1.5",
     "electron-builder": "^26.0.12"
+  },
+  "dependencies": {
+    "telegram": "^2.26.22"
   }
 }
