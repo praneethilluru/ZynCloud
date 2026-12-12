@@ -1,18 +1,76 @@
 {
-  "name": "unlim-cloud",
-  "private": true,
+  "name": "zynsilo",
+  "productName": "ZynSilo",
   "version": "2.0.0",
+  "private": true,
   "type": "module",
+  "description": "Unlimited private cloud drive, media vault, and encrypted desktop sync for Windows and macOS.",
+  "author": "Praneeth Reddy Illuru",
+  "license": "MIT",
+  "main": "electron/main.cjs",
+  "homepage": "https://github.com/praneethilluru/UnlimCloud",
   "scripts": {
-    "dev": "tauri dev",
-    "nvmrc": "node -v > .nvmrc",
-    "postinstall": "yarn nvmrc",
-    "predev": "yarn nvmrc",
-    "tauri": "tauri",
-    "start": "vite",
-    "rls": "tauri build"
+    "web": "node scripts/serve-web.mjs",
+    "dev": "electron .",
+    "start": "electron .",
+    "pack": "electron-builder --dir",
+    "build:win": "electron-builder --win nsis portable",
+    "build:mac": "electron-builder --mac dmg zip",
+    "build:all": "electron-builder -mw",
+    "icons": "node scripts/check-assets.mjs"
+  },
+  "build": {
+    "appId": "com.praneethilluru.zynsilo",
+    "productName": "ZynSilo",
+    "copyright": "Copyright © 2026 Praneeth Reddy Illuru",
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "files": [
+      "src/**/*",
+      "electron/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": ["x64"]
+        },
+        {
+          "target": "portable",
+          "arch": ["x64"]
+        }
+      ],
+      "icon": "src-tauri/icons/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true
+    },
+    "mac": {
+      "category": "public.app-category.utilities",
+      "icon": "src-tauri/icons/icon.icns",
+      "darkModeSupport": true,
+      "target": [
+        {
+          "target": "dmg",
+          "arch": ["universal", "arm64", "x64"]
+        },
+        {
+          "target": "zip",
+          "arch": ["universal"]
+        }
+      ]
+    },
+    "dmg": {
+      "title": "ZynSilo ${version}"
+    }
   },
   "devDependencies": {
-    "@tauri-apps/cli": "^1.5.6"
+    "electron": "^35.1.5",
+    "electron-builder": "^26.0.12"
   }
 }

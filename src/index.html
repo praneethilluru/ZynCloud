@@ -1,177 +1,436 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="clean-light">
+
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Unlim Cloud</title>
-    <style>
-        body {
-            font-family: 'Verdana', sans-serif;
-            text-align: center;
-        }
-
-        header img {
-            animation: openLogo 1s ease forwards;
-        }
-
-        @keyframes openLogo {
-            0% {
-                transform: scale(0);
-            }
-            100% {
-                transform: scale(1);
-            }
-        }
-
-        button {
-            margin: 1px;
-            margin-top: 20px;
-            padding: 10px 20px;
-            border: 2px solid #65de69;
-            background-color: transparent;
-            color: #65de69;
-            font-size: 16px;
-            cursor: pointer;
-            border-radius: 5px;
-            transition: background-color 0.3s, color 0.3s;
-        }
-
-        button:hover {
-            border-color: #5b9d5e;
-            background-color: #5b9d5e;
-            color: white;
-        }
-
-        .donate-icon-container {
-            display: inline-block;
-            border: 2px solid #4a4a4a;
-            border-radius: 5px;
-            padding: 5px;
-            width: 100px;
-            transition: background-color 0.3s, color 0.3s;
-        }
-
-        .donate-icon-container:hover {
-            border-color: #797979;
-            background-color: #f7ffa3;
-        }
-
-        .donate-icon {
-            width: 40px;
-            height: auto;
-            margin-left: 5px;
-        }
-
-        #remindLater {
-            border-color: #4a4a4a; /* Red accent color */
-            color: #4a4a4a;
-        }
-
-        #remindLater:hover {
-            border-color: #ffa5a3;
-            background-color: #ffa5a3;
-            color: white;
-        }
-
-        #donateOptions {
-            display: none;
-        }
-
-        #donateOptions.show {
-            display: block;
-        }
-
-        #donateLink {
-            color: #2f77fc;
-            text-decoration: none;
-            font-size: 16px;
-            margin-top: 20px;
-            display: block;
-        }
-
-        #donateMessage {
-            font-family: 'Verdana', sans-serif;
-            margin-top: 20px;
-            font-size: 16px;
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ZynSilo — Unlimited Private Cloud Drive & Desktop Vault</title>
+  <link rel="icon" type="image/svg+xml" href="./assets/zynsilo-logo.svg" />
+  <link rel="stylesheet" href="./styles.css" />
 </head>
+
 <body>
-    <header>
-        <!-- Your logo here -->
-        <img src="/assets/unlim-clear.png" alt="Logo" style="max-width: 200px; margin-top: 15%;">
-    </header>
-    <main>
-        <div id="versionInfo"></div>
-        <div id="versionDisplay"></div>
-        <div id="donateOptions">
-            <p id="donateMessage">If you find this software useful, consider supporting us with a donation.</p>
-            <a id="donateLink" href="https://donate.inulute.vercel.app" target="_blank">
-                <div class="donate-icon-container">
-                    <img src="/assets/donate.png" alt="Donate" class="donate-icon">
-                </div>
-            </a>
+  <input id="fileInputHidden" type="file" multiple hidden />
+
+  <!-- Frosted Glass Navbar -->
+  <nav class="cs-navbar">
+    <div class="cs-nav-inner">
+      <a class="cs-brand" data-nav="overview">
+        <img src="./assets/zynsilo-logo.svg" alt="ZynSilo Logo" />
+        <span class="cs-brand-text">ZynSilo</span>
+        <span id="platformBadge" class="cs-platform-pill">Web Studio</span>
+      </a>
+
+      <div class="cs-nav-tabs" role="tablist">
+        <button class="cs-nav-tab active" data-tab="overview">Overview</button>
+        <button class="cs-nav-tab" data-tab="drive">Cloud Drive</button>
+        <button class="cs-nav-tab" data-tab="gallery">Media Gallery</button>
+        <button class="cs-nav-tab" data-tab="vault">Encrypted Vault</button>
+        <button class="cs-nav-tab" data-tab="sync">Folder Sync</button>
+        <button class="cs-nav-tab" data-tab="analytics">Analytics</button>
+        <button class="cs-nav-tab" data-tab="settings">Settings</button>
+      </div>
+
+      <div class="cs-nav-actions">
+        <button id="cmdPaletteBtn" type="button" class="cs-btn cs-btn-sm cs-btn-secondary" title="Quick Search (Ctrl+K)">
+          ⌘K Search
+        </button>
+        <select id="themeSelect" class="cs-theme-select" aria-label="Theme">
+          <option value="clean-light">Crisp Light</option>
+          <option value="studio-dark">Studio Dark</option>
+          <option value="midnight-blue">Midnight Blue</option>
+          <option value="system">System</option>
+        </select>
+        <button id="navUploadBtn" type="button" class="cs-btn cs-btn-sm cs-btn-primary">
+          + Upload
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <main class="cs-main">
+    <!-- ==================== 1. OVERVIEW SHOWCASE ==================== -->
+    <section id="view-overview" class="view-panel active">
+      <div class="hero-wrap">
+        <div class="hero-badge-dark">
+          <span class="hero-badge-dot"></span>
+          <span>Introducing ZynSilo 2.0 · Windows &amp; macOS Native</span>
         </div>
-    </main>
-    <footer>
-        <!-- Your footer content here -->
-    </footer>
 
-    <script>
-        function compareVersions(v1, v2) {
-            const parts1 = v1.split('.').map(Number);
-            const parts2 = v2.split('.').map(Number);
-            
-            for (let i = 0; i < Math.max(parts1.length, parts2.length); i++) {
-                const part1 = parts1[i] || 0;
-                const part2 = parts2[i] || 0;
-                
-                if (part1 > part2) return 1;
-                if (part1 < part2) return -1;
-            }
-            
-            return 0;
-        }
+        <h1 class="hero-title">
+          Cloud storage rebuilt.<br />Limitless by design.
+        </h1>
 
-        async function checkForUpdates() {
-            try {
-                const currentVersion = "2.0.0";
-                const response = await fetch('https://raw.githubusercontent.com/inulute/unlim-cloud/main/package.json');
-                const { version: latestVersion } = await response.json();
+        <p class="hero-sub">
+          Unlimited private cloud drive, AES-256-GCM encrypted vault, media lightbox gallery, and real-time desktop folder sync powered by your own storage or Telegram Cloud.
+        </p>
 
-                if (compareVersions(latestVersion, currentVersion) === 1) {
-                    // If update available, display update information and buttons
-                    const versionInfo = document.getElementById("versionInfo");
-                    versionInfo.innerHTML = `Update Available: Latest Version - ${latestVersion}`;
-                    const versionDisplay = document.getElementById("versionDisplay");
-                    versionDisplay.innerHTML = `
-                        <button id="updateButton">Download</button>
-                        <button id="remindLater">Remind Me Later</button>
-                    `;
-                    
-                    // Listen for button click to redirect to GitHub
-                    document.getElementById("updateButton").addEventListener("click", function() {
-                        window.location.href = "https://github.com/inulute/unlim-cloud/releases/latest";
-                    });
+        <div class="hero-ctas">
+          <button type="button" class="cs-btn cs-btn-primary" data-jump="drive">
+            Open Cloud Drive →
+          </button>
+          <button id="heroDesktopBtn" type="button" class="cs-btn cs-btn-secondary" data-jump="sync">
+            Windows &amp; Mac Desktop Sync
+          </button>
+        </div>
 
-                    // Listen for "Remind Me Later" button click to redirect to donate page
-                    document.getElementById("remindLater").addEventListener("click", function() {
-                        window.location.href = "https://unlim-cloud.web.app";                    });
+        <div class="hero-meta-link">
+          Zero Telemetry · Client-Side WebCrypto AES-256-GCM · Built by Praneeth Reddy Illuru
+        </div>
+      </div>
 
-                    // Show donate options
-                    document.getElementById("donateOptions").classList.add("show");
-                } else {
-                    // If no update available, redirect to another site instantly
-                    window.location.href = "https://unlim-cloud.web.app";
-                }
-            } catch (error) {
-                console.error("Error fetching version file:", error);
-                document.getElementById("versionDisplay").innerText = "Error... Check you internet connection and try again.";
-            }
-        }
+      <!-- CleanShot-Inspired 4-Column Bento Grid -->
+      <div class="bento-grid">
+        <article class="bento-card bento-span-2 bento-dark">
+          <div>
+            <div class="bento-head">
+              <span class="icon-badge">⊞</span>
+              <span class="glass-pill">Interactive Preview</span>
+            </div>
+            <h3 class="bento-title">Instant Cloud History &amp; Media Filters</h3>
+            <p class="bento-desc">
+              Filter every upload across Images, Videos, Audio, Documents, and Encrypted items in real time — zero waiting, zero lag.
+            </p>
+          </div>
+          <div class="bento-preview-box">
+            <div class="pill-row" id="heroBentoFilters">
+              <button class="filter-pill active" data-filter="all">All Files</button>
+              <button class="filter-pill" data-filter="image">Images</button>
+              <button class="filter-pill" data-filter="video">Videos</button>
+              <button class="filter-pill" data-filter="document">Documents</button>
+              <button class="filter-pill" data-filter="encrypted">Locked</button>
+            </div>
+            <div id="heroBentoCount" style="margin-top: 12px; font-size: 13px; color: rgba(255,255,255,0.78);">
+              Showing all workspace items cleanly in local IndexedDB + disk vault.
+            </div>
+          </div>
+        </article>
 
-        // Check for updates on page load
-        document.addEventListener("DOMContentLoaded", checkForUpdates);
-    </script>
+        <article class="bento-card bento-icy">
+          <div>
+            <div class="bento-head">
+              <span class="icon-badge">🔒</span>
+            </div>
+            <h3 class="bento-title">AES-256-GCM Vault</h3>
+            <p class="bento-desc">
+              Lock sensitive documents and private media with PBKDF2-derived keys directly inside your browser or desktop app before sync.
+            </p>
+          </div>
+          <button type="button" class="cs-btn cs-btn-sm cs-btn-secondary" data-jump="vault">
+            Open Safe Vault →
+          </button>
+        </article>
+
+        <article class="bento-card">
+          <div>
+            <div class="bento-head">
+              <span class="icon-badge">⇄</span>
+            </div>
+            <h3 class="bento-title">Win &amp; Mac Auto-Sync</h3>
+            <p class="bento-desc">
+              Background folder watchers, system tray / macOS menu bar quick drop, SHA-256 deduplication, and global <code class="mono">Ctrl/Cmd+Shift+U</code> capture.
+            </p>
+          </div>
+          <button type="button" class="cs-btn cs-btn-sm cs-btn-secondary" data-jump="sync">
+            Configure Folder Sync →
+          </button>
+        </article>
+
+        <article class="bento-card">
+          <div>
+            <div class="bento-head">
+              <span class="icon-badge">✈</span>
+            </div>
+            <h3 class="bento-title">Telegram Cloud Bridge</h3>
+            <p class="bento-desc">
+              Connect your Bot Token &amp; Storage Channel ID to mirror unlimited encrypted chunks straight into Telegram's cloud infrastructure.
+            </p>
+          </div>
+          <button type="button" class="cs-btn cs-btn-sm cs-btn-secondary" data-jump="settings">
+            Connect Bot →
+          </button>
+        </article>
+
+        <article class="bento-card bento-span-2 bento-icy">
+          <div>
+            <div class="bento-head">
+              <span class="icon-badge">◉</span>
+            </div>
+            <h3 class="bento-title">Lightbox Media Gallery &amp; Storage Insights</h3>
+            <p class="bento-desc">
+              Preview photos, stream uploaded video/audio, inspect file SHA-256 digests, star favorites, organize custom folders, and monitor storage distribution.
+            </p>
+          </div>
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <button type="button" class="cs-btn cs-btn-sm cs-btn-primary" data-jump="gallery">Open Media Gallery</button>
+            <button type="button" class="cs-btn cs-btn-sm cs-btn-secondary" data-jump="analytics">View Analytics</button>
+          </div>
+        </article>
+
+        <article class="bento-card bento-dark">
+          <div>
+            <div class="bento-head">
+              <span class="icon-badge">⌘K</span>
+            </div>
+            <h3 class="bento-title">Command Palette</h3>
+            <p class="bento-desc">
+              Jump across files, folders, themes, and desktop actions instantly without touching your mouse.
+            </p>
+          </div>
+          <button type="button" class="cs-btn cs-btn-sm cs-btn-secondary" id="openCmdFromCard">
+            Press Ctrl / Cmd + K
+          </button>
+        </article>
+      </div>
+    </section>
+
+    <!-- ==================== 2. CLOUD DRIVE ==================== -->
+    <section id="view-drive" class="view-panel">
+      <div class="workspace-bar">
+        <div>
+          <h2 class="workspace-title">Cloud Drive</h2>
+          <p class="workspace-sub" id="driveSummary">Organize, preview, encrypt, and sync files across local vault &amp; cloud.</p>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button id="newFolderBtn" type="button" class="cs-btn cs-btn-sm cs-btn-secondary">+ New Folder</button>
+          <button id="driveUploadBtn" type="button" class="cs-btn cs-btn-sm cs-btn-primary">Upload Files</button>
+        </div>
+      </div>
+
+      <div class="drive-shell">
+        <aside class="panel-card">
+          <div style="font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:0.05em; color:var(--ink-muted);">
+            Locations
+          </div>
+          <div id="folderSidebar" class="folder-list"></div>
+          <hr style="border:none; border-top:1px solid var(--ring); margin:14px 0;" />
+          <div style="font-size:12px; color:var(--ink-muted); line-height:1.5;">
+            <div style="display:flex; justify-content:space-between;">
+              <span>Vault Used</span>
+              <strong id="sidebarTotalSize">0 KB</strong>
+            </div>
+            <div class="bar-track">
+              <div class="bar-fill" style="width: 100%;"></div>
+            </div>
+            <div style="margin-top:6px; font-size:11px; color:var(--ink-soft);">Unlimited Tier Active</div>
+          </div>
+        </aside>
+
+        <div>
+          <div id="dropzone" class="dropzone">
+            <div class="dropzone-title">Drop files anywhere here to store in ZynSilo</div>
+            <div class="dropzone-hint">Supports photos, videos, audio, documents, archives — hashed with SHA-256 locally</div>
+          </div>
+
+          <div class="toolbar-row">
+            <div style="display:flex; gap:8px; flex-wrap:wrap; flex:1;">
+              <input id="driveSearchInput" class="cs-input" type="search" placeholder="Search files by name or hash..." style="min-width:220px; flex:1;" />
+              <select id="driveSortSelect" class="cs-input">
+                <option value="newest">Newest First</option>
+                <option value="name">Name (A-Z)</option>
+                <option value="size">Largest First</option>
+              </select>
+            </div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+              <button class="filter-pill active" data-type-filter="all">All</button>
+              <button class="filter-pill" data-type-filter="image">Images</button>
+              <button class="filter-pill" data-type-filter="video">Video</button>
+              <button class="filter-pill" data-type-filter="document">Docs</button>
+              <button id="viewToggleBtn" type="button" class="cs-btn cs-btn-sm cs-btn-secondary">List View</button>
+            </div>
+          </div>
+
+          <div id="filesContainer" class="files-grid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. MEDIA GALLERY ==================== -->
+    <section id="view-gallery" class="view-panel">
+      <div class="workspace-bar">
+        <div>
+          <h2 class="workspace-title">Media Gallery</h2>
+          <p class="workspace-sub">Visual showcase for all uploaded photos, videos, and audio clips.</p>
+        </div>
+        <div class="pill-row">
+          <button class="filter-pill active" data-gallery-filter="all">All Media</button>
+          <button class="filter-pill" data-gallery-filter="image">Photos</button>
+          <button class="filter-pill" data-gallery-filter="video">Videos</button>
+          <button class="filter-pill" data-gallery-filter="audio">Audio</button>
+        </div>
+      </div>
+      <div id="galleryContainer" class="files-grid"></div>
+    </section>
+
+    <!-- ==================== 4. ENCRYPTED VAULT ==================== -->
+    <section id="view-vault" class="view-panel">
+      <div class="workspace-bar">
+        <div>
+          <h2 class="workspace-title">Encrypted Safe Vault</h2>
+          <p class="workspace-sub">Client-side PBKDF2 + AES-256-GCM encryption keeps sensitive files locked before storage or cloud sync.</p>
+        </div>
+      </div>
+      <div id="vaultContainer" class="files-grid"></div>
+    </section>
+
+    <!-- ==================== 5. FOLDER SYNC (DESKTOP WIN & MAC) ==================== -->
+    <section id="view-sync" class="view-panel">
+      <div class="workspace-bar">
+        <div>
+          <h2 class="workspace-title">Desktop Folder Auto-Sync</h2>
+          <p class="workspace-sub">Real-time Windows &amp; macOS filesystem watcher, system tray quick-drop, and automatic backup.</p>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button id="addWatchFolderBtn" type="button" class="cs-btn cs-btn-sm cs-btn-primary">+ Add Watched Folder</button>
+          <button id="scanNowBtn" type="button" class="cs-btn cs-btn-sm cs-btn-secondary">Scan Now</button>
+          <button id="openVaultDirBtn" type="button" class="cs-btn cs-btn-sm cs-btn-secondary">Open Disk Vault</button>
+        </div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-label">Desktop Runtime</div>
+          <div id="syncRuntimeVal" class="stat-val" style="font-size:22px;">Web Sandbox</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Watched Folders</div>
+          <div id="syncFoldersCount" class="stat-val">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Global Shortcut</div>
+          <div class="stat-val mono" style="font-size:20px;">Ctrl/Cmd+Shift+U</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Sync Engine</div>
+          <div id="syncEngineStatus" class="stat-val" style="font-size:22px; color:var(--success);">Active</div>
+        </div>
+      </div>
+
+      <div class="panel-card" style="margin-bottom:18px;">
+        <h3 style="margin:0 0 10px; font-size:17px;">Watched Local Folders</h3>
+        <div id="watchedFoldersList" style="display:flex; flex-direction:column; gap:8px;"></div>
+      </div>
+
+      <div class="panel-card">
+        <h3 style="margin:0 0 10px; font-size:17px;">Desktop Capabilities &amp; Builds (Windows &amp; macOS)</h3>
+        <p style="margin:0 0 12px; font-size:14px; color:var(--ink-muted); line-height:1.55;">
+          Run <code class="mono">npm run dev</code> to launch the native Desktop App directly on Windows/macOS, or package installers with <code class="mono">npm run build:win</code> (`.exe` NSIS + Portable) and <code class="mono">npm run build:mac</code> (`.dmg` + `.zip` Apple Silicon &amp; Intel Universal).
+        </p>
+        <div id="syncLogList" class="mono" style="font-size:12px; color:var(--ink-muted); max-height:180px; overflow-y:auto;"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 6. STORAGE ANALYTICS ==================== -->
+    <section id="view-analytics" class="view-panel">
+      <div class="workspace-bar">
+        <div>
+          <h2 class="workspace-title">Storage Analytics</h2>
+          <p class="workspace-sub">Live breakdown of file volume, SHA-256 deduplication, and encrypted items.</p>
+        </div>
+      </div>
+      <div class="stats-grid" id="analyticsStatsGrid"></div>
+      <div class="panel-card" id="analyticsBreakdownCard"></div>
+    </section>
+
+    <!-- ==================== 7. SETTINGS ==================== -->
+    <section id="view-settings" class="view-panel">
+      <div class="workspace-bar">
+        <div>
+          <h2 class="workspace-title">Settings &amp; Cloud Bridge</h2>
+          <p class="workspace-sub">Connect your optional Telegram Bot Cloud Channel, configure Desktop Tray behavior, and manage themes.</p>
+        </div>
+      </div>
+
+      <div class="bento-grid" style="grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));">
+        <div class="panel-card">
+          <h3 style="margin:0 0 12px;">Telegram Unlimited Cloud Bridge</h3>
+          <p style="margin:0 0 14px; font-size:13px; color:var(--ink-muted);">
+            Optional: provide a Bot Token from @BotFather and private Channel/Chat ID so ZynSilo automatically mirrors uploaded chunks to Telegram Cloud.
+          </p>
+          <div style="display:flex; flex-direction:column; gap:10px;">
+            <label style="font-size:12px; font-weight:600; color:var(--ink-muted);">Telegram Bot Token</label>
+            <input id="tgTokenInput" class="cs-input" type="password" placeholder="123456:ABC-DEF..." />
+            <label style="font-size:12px; font-weight:600; color:var(--ink-muted);">Target Chat / Channel ID</label>
+            <input id="tgChatInput" class="cs-input" type="text" placeholder="-1001234567890" />
+            <label style="display:flex; align-items:center; gap:8px; font-size:13px; margin-top:4px; cursor:pointer;">
+              <input id="tgAutoMirrorCheck" type="checkbox" />
+              <span>Automatically mirror new uploads to Telegram</span>
+            </label>
+            <div style="display:flex; gap:8px; margin-top:6px;">
+              <button id="saveTgBtn" type="button" class="cs-btn cs-btn-sm cs-btn-primary">Save Bridge</button>
+              <button id="testTgBtn" type="button" class="cs-btn cs-btn-sm cs-btn-secondary">Test Bot Connection</button>
+            </div>
+            <div id="tgTestResult" style="font-size:12px; color:var(--ink-muted);"></div>
+          </div>
+        </div>
+
+        <div class="panel-card">
+          <h3 style="margin:0 0 12px;">Desktop Preferences &amp; Data</h3>
+          <div style="display:flex; flex-direction:column; gap:12px;">
+            <label style="display:flex; align-items:center; gap:8px; font-size:13px; cursor:pointer;">
+              <input id="prefTrayCheck" type="checkbox" checked />
+              <span>Minimize ZynSilo to System Tray / Menu Bar on close</span>
+            </label>
+            <label style="display:flex; align-items:center; gap:8px; font-size:13px; cursor:pointer;">
+              <input id="prefStartupCheck" type="checkbox" />
+              <span>Launch ZynSilo automatically at login</span>
+            </label>
+            <hr style="border:none; border-top:1px solid var(--ring);" />
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button id="exportManifestBtn" type="button" class="cs-btn cs-btn-sm cs-btn-secondary">Export Vault Index (JSON)</button>
+              <button id="resetDemoBtn" type="button" class="cs-btn cs-btn-sm cs-btn-secondary">Restore Starter Samples</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- CleanShot-Inspired Dark Obsidian Footer -->
+  <footer class="cs-footer">
+    <div class="cs-footer-inner">
+      <div style="display:flex; align-items:center; gap:12px;">
+        <img src="./assets/zynsilo-logo.svg" alt="ZynSilo" style="width:32px; height:32px; border-radius:9px;" />
+        <div>
+          <div style="font-weight:700; font-size:15px;">ZynSilo</div>
+          <div style="font-size:12px; color:rgba(255,255,255,0.64);">
+            Crafted by Praneeth Reddy Illuru · Windows, macOS &amp; Web
+          </div>
+        </div>
+      </div>
+      <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+        <span class="glass-pill">AES-256-GCM Zero-Knowledge</span>
+        <span class="glass-pill">MIT Licensed</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- File Preview / Encrypt Modal -->
+  <div id="previewModal" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-head">
+        <strong id="modalTitle" style="font-size:17px;">Preview</strong>
+        <button id="closeModalBtn" type="button" class="cs-btn cs-btn-sm cs-btn-secondary">Close</button>
+      </div>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <!-- Command Palette (Ctrl/Cmd + K) -->
+  <div id="cmdModal" class="modal-backdrop">
+    <div class="modal-box" style="max-width: 540px;">
+      <div class="modal-head">
+        <strong style="font-size:15px;">Quick Search &amp; Commands</strong>
+        <button id="closeCmdBtn" type="button" class="cs-btn cs-btn-sm cs-btn-ghost">Esc</button>
+      </div>
+      <input id="cmdInput" class="cs-input" type="search" placeholder="Type a file name, view (drive, vault, sync), or theme..." style="width:100%; margin-bottom:12px;" />
+      <div id="cmdResults" style="display:flex; flex-direction:column; gap:6px; max-height:280px; overflow-y:auto;"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script src="./app.js"></script>
 </body>
+
 </html>

@@ -7,7 +7,7 @@
     "withGlobalTauri": true
   },
   "package": {
-    "productName": "Unlim Cloud",
+    "productName": "ZynSilo",
     "version": "../package.json"
   },
   "tauri": {
@@ -121,9 +121,9 @@
         "icons/icon.icns",
         "icons/icon.ico"
       ],
-      "identifier": "com.inulute.unlimcloud",
-      "publisher": "inulute",
-      "longDescription": "",
+      "identifier": "com.praneethilluru.zynsilo",
+      "publisher": "Praneeth Reddy Illuru",
+      "longDescription": "Unlimited private cloud drive, media vault, and encrypted desktop sync.",
       "macOS": {
         "entitlements": null,
         "exceptionDomain": "",
@@ -132,7 +132,7 @@
         "signingIdentity": null
       },
       "resources": [],
-      "shortDescription": "Unofficial Unlim Cloud desktop app by inulute (GitHub).",
+      "shortDescription": "ZynSilo — Unlimited private cloud drive & encrypted vault.",
       "targets": "all",
       "windows": {
         "certificateThumbprint": null,
@@ -148,8 +148,8 @@
       {
         "fullscreen": false,
         "resizable": true,
-        "visible": false,
-        "title": "Unlim Cloud"
+        "visible": true,
+        "title": "ZynSilo"
       }
     ]
   }
