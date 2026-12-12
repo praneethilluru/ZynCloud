@@ -6,7 +6,7 @@
   "type": "module",
   "description": "Unlimited private cloud drive, media vault, and encrypted desktop sync for Windows and macOS.",
   "author": "Praneeth Reddy Illuru",
-  "license": "MIT",
+  "license": "GPL-3.0",
   "main": "electron/main.cjs",
   "homepage": "https://github.com/praneethilluru/UnlimCloud",
   "scripts": {

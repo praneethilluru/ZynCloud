@@ -3,7 +3,7 @@ name = "zyncloud"
 version = "2.0.0"
 description = "ZynCloud — Unlimited Telegram-powered cloud drive, media vault, and encrypted desktop sync."
 authors = ["Praneeth Reddy Illuru"]
-license = "MIT"
+license = "GPL-3.0"
 repository = "https://github.com/praneethilluru/UnlimCloud"
 edition = "2021"
 
