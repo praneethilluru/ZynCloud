@@ -2,9 +2,7 @@ const { app, BrowserWindow, Tray, Menu, dialog, ipcMain, globalShortcut, nativeI
 const fs = require("node:fs");
 const path = require("node:path");
 const crypto = require("node:crypto");
-const { TelegramClient, Api } = require("telegram");
-const { StringSession } = require("telegram/sessions");
-const { CustomFile } = require("telegram/client/uploads");
+const { createTelegramService } = require("./tg-service.cjs");
 
 const ROOT = path.resolve(__dirname, "..");
 let mainWindow = null;
@@ -14,13 +12,11 @@ let syncPaused = false;
 let minimizeToTray = true;
 const watchers = new Map();
 
-// Active Telegram MTProto session state
-let tgClient = null;
-let pendingTgAuth = null;
-
 function userDataFile(name) {
   return path.join(app.getPath("userData"), name);
 }
+
+const tgService = createTelegramService(() => userDataFile("tg-session.json"));
 
 function vaultBlobsDir() {
   const dir = userDataFile("vault-blobs");
@@ -60,57 +56,6 @@ function loadSettings() {
 
 function saveSettings(next) {
   fs.writeFileSync(userDataFile("desktop-settings.json"), JSON.stringify(next, null, 2), "utf8");
-}
-
-function loadTgSessionData() {
-  try {
-    return JSON.parse(fs.readFileSync(userDataFile("tg-session.json"), "utf8"));
-  } catch {
-    return null;
-  }
-}
-
-function saveTgSessionData(data) {
-  fs.writeFileSync(userDataFile("tg-session.json"), JSON.stringify(data, null, 2), "utf8");
-}
-
-function clearTgSessionData() {
-  const fp = userDataFile("tg-session.json");
-  if (fs.existsSync(fp)) fs.unlinkSync(fp);
-}
-
-function serializeTgUser(me) {
-  if (!me) return null;
-  return {
-    id: me.id ? String(me.id) : "",
-    firstName: me.firstName || "",
-    lastName: me.lastName || "",
-    username: me.username || "",
-    phone: me.phone || "",
-  };
-}
-
-async function ensureTgClientConnected() {
-  if (tgClient && tgClient.connected) return tgClient;
-  const saved = loadTgSessionData();
-  if (!saved || !saved.sessionString || !saved.apiId || !saved.apiHash) {
-    return null;
-  }
-  const client = new TelegramClient(
-    new StringSession(saved.sessionString),
-    Number(saved.apiId),
-    saved.apiHash,
-    { connectionRetries: 3 }
-  );
-  client.setLogLevel("none");
-  await client.connect();
-  const authorized = await client.checkAuthorization();
-  if (!authorized) {
-    await client.disconnect().catch(() => {});
-    return null;
-  }
-  tgClient = client;
-  return tgClient;
 }
 
 function emitRenderer(channel, payload) {
@@ -206,7 +151,7 @@ function createTray() {
         },
       },
       {
-        label: "Open Local Vault Folder",
+        label: "Open Local Cache Folder",
         click: () => shell.openPath(vaultBlobsDir()),
       },
       { type: "separator" },
@@ -304,8 +249,7 @@ app.on("before-quit", async () => {
   globalShortcut.unregisterAll();
   for (const watcher of watchers.values()) watcher.close();
   watchers.clear();
-  if (tgClient) await tgClient.disconnect().catch(() => {});
-  if (pendingTgAuth?.client) await pendingTgAuth.client.disconnect().catch(() => {});
+  await tgService.disconnect();
 });
 
 // Core desktop IPC handlers
@@ -444,179 +388,10 @@ ipcMain.handle("zyncloud:telegram-request", async (_evt, { token, method, chatId
 });
 
 // Telegram Account MTProto handlers (phone + OTP + optional 2FA -> Saved Messages)
-ipcMain.handle("zyncloud:tg-status", async () => {
-  const saved = loadTgSessionData();
-  if (!saved || !saved.sessionString) {
-    return { connected: false, user: null, apiId: saved?.apiId || "" };
-  }
-  try {
-    const client = await ensureTgClientConnected();
-    if (!client) return { connected: false, user: null, apiId: saved.apiId || "" };
-    const me = await client.getMe();
-    const user = serializeTgUser(me);
-    saveTgSessionData({ ...saved, user });
-    return { connected: true, user, apiId: saved.apiId };
-  } catch (err) {
-    return { connected: false, user: saved.user || null, apiId: saved.apiId || "", error: err?.message || "Offline" };
-  }
-});
-
-ipcMain.handle("zyncloud:tg-send-code", async (_evt, { apiId, apiHash, phoneNumber }) => {
-  try {
-    const numId = Number(apiId);
-    const cleanHash = String(apiHash || "").trim();
-    const cleanPhone = String(phoneNumber || "").trim();
-    if (!numId || !cleanHash || !cleanPhone) {
-      return { ok: false, error: "API ID, API Hash, and Phone Number are required." };
-    }
-
-    if (pendingTgAuth?.client) {
-      await pendingTgAuth.client.disconnect().catch(() => {});
-      pendingTgAuth = null;
-    }
-
-    const client = new TelegramClient(new StringSession(""), numId, cleanHash, { connectionRetries: 3 });
-    client.setLogLevel("none");
-    await client.connect();
-    const res = await client.sendCode({ apiId: numId, apiHash: cleanHash }, cleanPhone);
-    pendingTgAuth = {
-      client,
-      apiId: numId,
-      apiHash: cleanHash,
-      phoneNumber: cleanPhone,
-      phoneCodeHash: res.phoneCodeHash,
-      needsPassword: false,
-    };
-    return { ok: true, isCodeViaApp: Boolean(res.isCodeViaApp) };
-  } catch (err) {
-    return { ok: false, error: err?.errorMessage || err?.message || "Failed to send OTP code." };
-  }
-});
-
-ipcMain.handle("zyncloud:tg-sign-in", async (_evt, { phoneCode, password }) => {
-  if (!pendingTgAuth || !pendingTgAuth.client) {
-    return { ok: false, error: "No active login request. Send a verification code first." };
-  }
-  const { client, apiId, apiHash, phoneNumber, phoneCodeHash } = pendingTgAuth;
-  try {
-    if (!pendingTgAuth.needsPassword) {
-      try {
-        await client.invoke(
-          new Api.auth.SignIn({
-            phoneNumber,
-            phoneCodeHash,
-            phoneCode: String(phoneCode || "").trim(),
-          })
-        );
-      } catch (err) {
-        if (String(err?.errorMessage || err?.message || "").includes("SESSION_PASSWORD_NEEDED")) {
-          pendingTgAuth.needsPassword = true;
-          if (!password) {
-            return { ok: false, needsPassword: true, error: "2FA password required to finish login." };
-          }
-          await client.signInWithPassword(
-            { apiId, apiHash },
-            {
-              password: async () => String(password),
-              onError: (pwErr) => {
-                throw pwErr;
-              },
-            }
-          );
-        } else {
-          throw err;
-        }
-      }
-    } else {
-      await client.signInWithPassword(
-        { apiId, apiHash },
-        {
-          password: async () => String(password || ""),
-          onError: (pwErr) => {
-            throw pwErr;
-          },
-        }
-      );
-    }
-
-    const me = await client.getMe();
-    const user = serializeTgUser(me);
-    const sessionString = client.session.save();
-    saveTgSessionData({ apiId, apiHash, sessionString, user });
-    if (tgClient && tgClient !== client) await tgClient.disconnect().catch(() => {});
-    tgClient = client;
-    pendingTgAuth = null;
-    return { ok: true, user };
-  } catch (err) {
-    return { ok: false, error: err?.errorMessage || err?.message || "Verification failed." };
-  }
-});
-
-ipcMain.handle("zyncloud:tg-logout", async () => {
-  if (tgClient) {
-    await tgClient.disconnect().catch(() => {});
-    tgClient = null;
-  }
-  if (pendingTgAuth?.client) {
-    await pendingTgAuth.client.disconnect().catch(() => {});
-    pendingTgAuth = null;
-  }
-  clearTgSessionData();
-  return { ok: true };
-});
-
-ipcMain.handle("zyncloud:tg-upload-saved", async (_evt, { name, base64 }) => {
-  try {
-    const client = await ensureTgClientConnected();
-    if (!client) return { ok: false, error: "Telegram account not connected." };
-    const buf = Buffer.from(base64, "base64");
-    const file = new CustomFile(name, buf.length, "", buf);
-    const msg = await client.sendFile("me", {
-      file,
-      caption: `ZynCloud · ${name}`,
-      forceDocument: true,
-    });
-    return { ok: true, messageId: msg?.id || null };
-  } catch (err) {
-    return { ok: false, error: err?.message || "Upload to Saved Messages failed." };
-  }
-});
-
-ipcMain.handle("zyncloud:tg-list-saved", async () => {
-  try {
-    const client = await ensureTgClientConnected();
-    if (!client) return { ok: false, items: [], error: "Telegram account not connected." };
-    const msgs = await client.getMessages("me", { limit: 40 });
-    const items = [];
-    for (const m of msgs) {
-      if (!m || !m.document) continue;
-      const attrs = m.document.attributes || [];
-      const fnAttr = attrs.find((a) => a.fileName);
-      items.push({
-        messageId: m.id,
-        name: fnAttr?.fileName || `telegram-file-${m.id}`,
-        size: Number(m.document.size || 0),
-        mimeType: m.document.mimeType || "application/octet-stream",
-        date: (m.date || 0) * 1000,
-        caption: m.message || "",
-      });
-    }
-    return { ok: true, items };
-  } catch (err) {
-    return { ok: false, items: [], error: err?.message || "Failed to list Saved Messages." };
-  }
-});
-
-ipcMain.handle("zyncloud:tg-download-saved", async (_evt, { messageId }) => {
-  try {
-    const client = await ensureTgClientConnected();
-    if (!client) return { ok: false, error: "Telegram account not connected." };
-    const msgs = await client.getMessages("me", { ids: [Number(messageId)] });
-    if (!msgs || !msgs[0]) return { ok: false, error: "Message not found." };
-    const buf = await client.downloadMedia(msgs[0], {});
-    if (!buf) return { ok: false, error: "Empty download buffer." };
-    return { ok: true, base64: Buffer.from(buf).toString("base64") };
-  } catch (err) {
-    return { ok: false, error: err?.message || "Download failed." };
-  }
-});
+ipcMain.handle("zyncloud:tg-status", () => tgService.getStatus());
+ipcMain.handle("zyncloud:tg-send-code", (_evt, payload) => tgService.sendCode(payload));
+ipcMain.handle("zyncloud:tg-sign-in", (_evt, payload) => tgService.signIn(payload));
+ipcMain.handle("zyncloud:tg-logout", () => tgService.logout());
+ipcMain.handle("zyncloud:tg-upload-saved", (_evt, payload) => tgService.uploadToSaved(payload));
+ipcMain.handle("zyncloud:tg-list-saved", () => tgService.listSaved());
+ipcMain.handle("zyncloud:tg-download-saved", (_evt, { messageId }) => tgService.downloadSaved(messageId));

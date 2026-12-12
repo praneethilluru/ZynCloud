@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ZynCloud — Unlimited Telegram Cloud Drive &amp; Encrypted Vault</title>
+  <title>ZynCloud — Telegram-Backed Unlimited Cloud Drive</title>
   <link rel="icon" type="image/svg+xml" href="./assets/zyncloud-logo.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -38,7 +38,7 @@
       </div>
 
       <div class="cs-nav-actions">
-        <button id="tgAccountBtn" type="button" class="tg-nav-pill" title="Connect your Telegram Account for Unlimited Storage">
+        <button id="tgAccountBtn" type="button" class="tg-nav-pill" title="Sign in to your Telegram account">
           <span class="tg-status-dot" aria-hidden="true"></span>
           <svg class="tg-plane-svg" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M22 2 11 13" />
@@ -51,18 +51,15 @@
           ⌘K
         </button>
 
-        <button id="themeToggleBtn" type="button" class="theme-toggle-btn" title="Switch Theme (Crisp Light / Studio Dark / Midnight Blue)" aria-label="Switch Theme">
+        <button id="themeToggleBtn" type="button" class="theme-toggle-btn" title="Switch Theme" aria-label="Switch Theme">
           <span class="theme-icon-wrap" aria-hidden="true">
-            <!-- Sun Icon (Crisp Light) -->
             <svg class="theme-svg icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <circle cx="12" cy="12" r="4" />
               <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
             </svg>
-            <!-- Moon Icon (Studio Dark) -->
             <svg class="theme-svg icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
             </svg>
-            <!-- Sparkles / Aurora Icon (Midnight Blue) -->
             <svg class="theme-svg icon-stars" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3L12 3Z" />
             </svg>
@@ -89,11 +86,11 @@
         </div>
 
         <h1 class="hero-title">
-          Your Telegram Cloud.<br />Reimagined as a Private Drive.
+          Your Telegram Account.<br />Your Unlimited Google Drive.
         </h1>
 
         <p class="hero-sub">
-          Turn your Telegram Saved Messages &amp; private channels into unlimited cloud storage — complete with AES-256-GCM encryption, instant media previews, and native Windows &amp; macOS desktop sync.
+          Store 100% of your files, photos, videos, and encrypted notes directly inside your own Telegram Saved Messages — with folders, rename, move, multi-select, share links, and native Windows &amp; macOS sync.
         </p>
 
         <div class="hero-ctas">
@@ -105,7 +102,7 @@
             <span id="heroConnectTgLabel">Connect Telegram Account</span>
           </button>
           <button type="button" class="cs-btn cs-btn-secondary" data-jump="drive">
-            Open Cloud Drive →
+            Open My Drive →
           </button>
           <button type="button" class="cs-btn cs-btn-secondary" data-jump="sync">
             Windows &amp; Mac Sync
@@ -113,21 +110,21 @@
         </div>
 
         <div class="hero-meta-link">
-          Zero Telemetry · Phone OTP &amp; Bot Bridge · AES-256-GCM Vault · Crafted by Praneeth Reddy Illuru
+          Single-Account Telegram Storage · AES-256-GCM Optional Lock · Crafted by Praneeth Reddy Illuru
         </div>
       </div>
 
-      <!-- CleanShot-Inspired 4-Column Bento Grid -->
+      <!-- Balanced CleanShot Bento Grid (0 orphan gaps at 2-col and 4-col) -->
       <div class="bento-grid">
         <article class="bento-card bento-span-2 bento-dark" style="--stagger: 1;">
           <div>
             <div class="bento-head">
               <span class="icon-badge">⊞</span>
-              <span class="glass-pill">Interactive Preview</span>
+              <span class="glass-pill">Live Drive Index</span>
             </div>
             <h3 class="bento-title">Instant Cloud History &amp; Media Filters</h3>
             <p class="bento-desc">
-              Filter every upload across Images, Videos, Audio, Documents, and Encrypted items in real time — synced seamlessly with Telegram Cloud.
+              Filter every item across Images, Videos, Audio, Documents, and Encrypted items in real time — backed straight to your connected Telegram account.
             </p>
           </div>
           <div class="bento-preview-box">
@@ -139,7 +136,7 @@
               <button class="filter-pill" data-filter="encrypted">Locked</button>
             </div>
             <div id="heroBentoCount" style="margin-top: 12px; font-size: 13px; color: rgba(255,255,255,0.78);">
-              Showing all workspace items cleanly in ZynCloud Vault.
+              0 item(s) · 0 B stored in Telegram Cloud.
             </div>
           </div>
         </article>
@@ -152,7 +149,7 @@
             </div>
             <h3 class="bento-title">Telegram Account Login</h3>
             <p class="bento-desc">
-              Sign in directly with Phone + OTP via MTProto to store unlimited backups inside your private <strong>Saved Messages</strong>, or link a Bot Channel.
+              Sign in with Phone + OTP so ZynCloud stores all your data solely inside your own Telegram <strong>Saved Messages</strong> — displaying your live account name &amp; profile.
             </p>
           </div>
           <button id="bentoConnectTgBtn" type="button" class="cs-btn cs-btn-sm cs-btn-primary">
@@ -167,7 +164,7 @@
             </div>
             <h3 class="bento-title">AES-256-GCM Vault</h3>
             <p class="bento-desc">
-              Encrypt private documents and media locally with PBKDF2-SHA256 passphrases before storing or mirroring to Telegram Cloud.
+              Optionally lock private files client-side with PBKDF2-SHA256 passphrases before storing them inside your Telegram account.
             </p>
           </div>
           <button type="button" class="cs-btn cs-btn-sm cs-btn-secondary" data-jump="vault">
@@ -176,6 +173,21 @@
         </article>
 
         <article class="bento-card" style="--stagger: 4;">
+          <div>
+            <div class="bento-head">
+              <span class="icon-badge">📁</span>
+            </div>
+            <h3 class="bento-title">Google Drive Workflows</h3>
+            <p class="bento-desc">
+              Folders, create new notes in-app, inline rename, move to folder, multi-select batch actions, share links, and 30-day Trash recovery.
+            </p>
+          </div>
+          <button type="button" class="cs-btn cs-btn-sm cs-btn-secondary" data-jump="drive">
+            Open Drive Workspace →
+          </button>
+        </article>
+
+        <article class="bento-card" style="--stagger: 5;">
           <div>
             <div class="bento-head">
               <span class="icon-badge">⇄</span>
@@ -190,14 +202,14 @@
           </button>
         </article>
 
-        <article class="bento-card bento-span-2 bento-icy" style="--stagger: 5;">
+        <article class="bento-card bento-span-2 bento-icy" style="--stagger: 6;">
           <div>
             <div class="bento-head">
               <span class="icon-badge">◉</span>
             </div>
             <h3 class="bento-title">Lightbox Media Gallery &amp; Storage Insights</h3>
             <p class="bento-desc">
-              Preview photos, stream uploaded video/audio, inspect file SHA-256 digests, star favorites, organize custom folders, and monitor Telegram mirror status.
+              Preview photos, stream videos &amp; audio directly from Telegram Saved Messages, inspect SHA-256 checksums, star favorites, and monitor cloud volume.
             </p>
           </div>
           <div style="display:flex; gap:10px; flex-wrap:wrap;">
@@ -206,10 +218,11 @@
           </div>
         </article>
 
-        <article class="bento-card bento-dark" style="--stagger: 6;">
+        <article class="bento-card bento-pair bento-dark" style="--stagger: 7;">
           <div>
             <div class="bento-head">
               <span class="icon-badge">⌘K</span>
+              <span class="glass-pill">Instant Shortcut</span>
             </div>
             <h3 class="bento-title">Command Palette</h3>
             <p class="bento-desc">
@@ -220,58 +233,122 @@
             Press Ctrl / Cmd + K
           </button>
         </article>
+
+        <article class="bento-card bento-pair bento-icy" style="--stagger: 8;">
+          <div>
+            <div class="bento-head">
+              <span class="icon-badge">☁</span>
+              <span id="bentoCloudModeTag" class="mini-status-tag">Unlimited Storage</span>
+            </div>
+            <h3 class="bento-title">Single-Account Telegram Storage</h3>
+            <p class="bento-desc">
+              Zero disk bloat: upload directly into your own Telegram Saved Messages, purge local cache automatically, and stream files back on demand anytime.
+            </p>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="cs-btn cs-btn-sm cs-btn-primary" data-jump="drive">Go to My Drive →</button>
+            <button type="button" class="cs-btn cs-btn-sm cs-btn-secondary" id="bentoQuickNoteBtn">+ New Cloud Note</button>
+          </div>
+        </article>
       </div>
     </section>
 
-    <!-- ==================== 2. CLOUD DRIVE ==================== -->
+    <!-- ==================== 2. GOOGLE DRIVE-STYLE CLOUD DRIVE ==================== -->
     <section id="view-drive" class="view-panel">
       <div class="workspace-bar">
         <div>
-          <h2 class="workspace-title">Cloud Drive</h2>
-          <p class="workspace-sub" id="driveSummary">Organize, preview, encrypt, and mirror files to Telegram Cloud.</p>
+          <h2 class="workspace-title">My Drive</h2>
+          <p class="workspace-sub" id="driveSummary">Store files directly inside your connected Telegram account with full folder &amp; batch management.</p>
         </div>
-        <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button id="driveSyncSavedBtn" type="button" class="cs-btn cs-btn-sm cs-btn-secondary">Sync Saved Messages</button>
-          <button id="newFolderBtn" type="button" class="cs-btn cs-btn-sm cs-btn-secondary">+ New Folder</button>
-          <button id="driveUploadBtn" type="button" class="cs-btn cs-btn-sm cs-btn-primary">Upload Files</button>
+
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+          <div class="new-menu-wrap">
+            <button id="newMenuBtn" type="button" class="cs-btn cs-btn-sm cs-btn-primary">+ New ▾</button>
+            <div id="newDropdown" class="dropdown-menu">
+              <button type="button" class="dropdown-item" id="ddUploadBtn">Upload Files</button>
+              <button type="button" class="dropdown-item" id="ddNewFolderBtn">New Folder</button>
+              <button type="button" class="dropdown-item" id="ddNewNoteBtn">New Cloud Note (.md)</button>
+            </div>
+          </div>
+          <button id="driveSyncSavedBtn" type="button" class="cs-btn cs-btn-sm cs-btn-secondary">Sync Telegram Account</button>
+          <button id="emptyTrashBtn" type="button" class="cs-btn cs-btn-sm cs-btn-secondary" style="display:none; color:var(--danger);">Empty Trash</button>
         </div>
+      </div>
+
+      <!-- Connected Account Drive Banner -->
+      <div id="driveAccountBanner" class="drive-account-banner">
+        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+          <span class="tg-status-dot" id="driveBannerDot"></span>
+          <span id="driveBannerText">Not signed in to Telegram yet — files stay in browser session until connected.</span>
+        </div>
+        <button id="driveBannerAuthBtn" type="button" class="mini-btn" style="font-weight:700;">Connect Telegram</button>
       </div>
 
       <div class="drive-shell">
         <aside class="panel-card">
           <div style="font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; color:var(--ink-muted);">
-            Locations
+            Drive Locations
           </div>
           <div id="folderSidebar" class="folder-list"></div>
           <hr style="border:none; border-top:1px solid var(--ring); margin:14px 0;" />
           <div style="font-size:12px; color:var(--ink-muted); line-height:1.5;">
             <div style="display:flex; justify-content:space-between;">
-              <span>Vault Used</span>
-              <strong id="sidebarTotalSize">0 KB</strong>
+              <span id="sidebarStorageLabel">Cloud Storage</span>
+              <strong id="sidebarTotalSize">0 B</strong>
             </div>
             <div class="bar-track">
-              <div class="bar-fill" style="width: 100%;"></div>
+              <div id="sidebarStorageBar" class="bar-fill" style="width: 12%;"></div>
             </div>
-            <div id="sidebarCloudTier" style="margin-top:6px; font-size:11px; color:var(--ink-soft);">Unlimited Telegram Cloud Ready</div>
+            <div id="sidebarCloudTier" style="margin-top:6px; font-size:11px; color:var(--ink-soft);">Connect Telegram · Unlimited Free Storage</div>
           </div>
         </aside>
 
         <div>
+          <!-- Breadcrumb & Storage Mode Toggle -->
+          <div class="breadcrumb-row">
+            <div id="driveBreadcrumbs" class="breadcrumbs"></div>
+            <label class="tg-only-pill" title="Store blobs only inside your Telegram Saved Messages after upload (zero local cache buildup)">
+              <input id="tgOnlyModeCheck" type="checkbox" checked />
+              <span>Store in Telegram Only</span>
+            </label>
+          </div>
+
           <div id="dropzone" class="dropzone">
-            <div class="dropzone-title">Drop files anywhere here to store in ZynCloud</div>
-            <div class="dropzone-hint">Supports photos, videos, audio, documents, archives — hashed locally with SHA-256 &amp; synced to Telegram</div>
+            <div class="dropzone-title">Drop files here to upload straight to your Telegram Account</div>
+            <div class="dropzone-hint">Supports photos, videos, audio, PDFs, docs, archives — organized inside ZynCloud Drive</div>
+          </div>
+
+          <!-- Bulk Selection Action Bar (visible when items selected) -->
+          <div id="bulkBar" class="bulk-bar" style="display:none;">
+            <span id="bulkCountText" style="font-size:13px; font-weight:700;">0 selected</span>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button id="bulkMoveBtn" type="button" class="mini-btn">Move to Folder</button>
+              <button id="bulkStarBtn" type="button" class="mini-btn">★ Star</button>
+              <button id="bulkSyncTgBtn" type="button" class="mini-btn">Upload to Telegram</button>
+              <button id="bulkTrashBtn" type="button" class="mini-btn danger">Trash</button>
+              <button id="bulkClearBtn" type="button" class="mini-btn">Clear</button>
+            </div>
+          </div>
+
+          <!-- Quick Access Strip (Recent Files) -->
+          <div id="recentStripWrap" style="margin-bottom:16px; display:none;">
+            <div style="font-size:11.5px; font-weight:700; text-transform:uppercase; letter-spacing:0.05em; color:var(--ink-muted); margin-bottom:8px;">
+              Suggested · Recent Files
+            </div>
+            <div id="recentStrip" class="recent-strip"></div>
           </div>
 
           <div class="toolbar-row">
             <div style="display:flex; gap:8px; flex-wrap:wrap; flex:1;">
-              <input id="driveSearchInput" class="cs-input" type="search" placeholder="Search files by name or hash..." style="min-width:220px; flex:1;" />
+              <input id="driveSearchInput" class="cs-input" type="search" placeholder="Search files by name, hash, or Telegram ID..." style="min-width:210px; flex:1;" />
               <select id="driveSortSelect" class="cs-input">
-                <option value="newest">Newest First</option>
+                <option value="newest">Last Modified</option>
                 <option value="name">Name (A-Z)</option>
                 <option value="size">Largest First</option>
               </select>
             </div>
             <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+              <button id="selectAllBtn" type="button" class="mini-btn" style="padding:6px 10px;">Select All</button>
               <button class="filter-pill active" data-type-filter="all">All</button>
               <button class="filter-pill" data-type-filter="image">Images</button>
               <button class="filter-pill" data-type-filter="video">Video</button>
@@ -290,7 +367,7 @@
       <div class="workspace-bar">
         <div>
           <h2 class="workspace-title">Media Gallery</h2>
-          <p class="workspace-sub">Visual showcase for all uploaded photos, videos, and audio clips.</p>
+          <p class="workspace-sub">Visual showcase for your uploaded photos, videos, and audio clips stored in Telegram.</p>
         </div>
         <div class="pill-row">
           <button class="filter-pill active" data-gallery-filter="all">All Media</button>
@@ -307,7 +384,7 @@
       <div class="workspace-bar">
         <div>
           <h2 class="workspace-title">Encrypted Safe Vault</h2>
-          <p class="workspace-sub">Client-side PBKDF2 + AES-256-GCM encryption keeps sensitive files locked before storage or Telegram sync.</p>
+          <p class="workspace-sub">Client-side PBKDF2 + AES-256-GCM encryption protects files before saving to your Telegram account.</p>
         </div>
       </div>
       <div id="vaultContainer" class="files-grid"></div>
@@ -318,12 +395,12 @@
       <div class="workspace-bar">
         <div>
           <h2 class="workspace-title">Desktop Folder Auto-Sync</h2>
-          <p class="workspace-sub">Real-time Windows &amp; macOS filesystem watcher, system tray quick-drop, and automatic backup.</p>
+          <p class="workspace-sub">Real-time Windows &amp; macOS filesystem watcher, tray quick-drop, and automatic Telegram backup.</p>
         </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
           <button id="addWatchFolderBtn" type="button" class="cs-btn cs-btn-sm cs-btn-primary">+ Add Watched Folder</button>
           <button id="scanNowBtn" type="button" class="cs-btn cs-btn-sm cs-btn-secondary">Scan Now</button>
-          <button id="openVaultDirBtn" type="button" class="cs-btn cs-btn-sm cs-btn-secondary">Open Disk Vault</button>
+          <button id="openVaultDirBtn" type="button" class="cs-btn cs-btn-sm cs-btn-secondary">Open Cache Folder</button>
         </div>
       </div>
 
@@ -354,7 +431,7 @@
       <div class="panel-card">
         <h3 style="margin:0 0 10px; font-size:17px;">Desktop Capabilities &amp; Installers (Windows &amp; macOS)</h3>
         <p style="margin:0 0 12px; font-size:14px; color:var(--ink-muted); line-height:1.55;">
-          Run <code class="mono">npm run dev</code> to launch ZynCloud natively on Windows/macOS, or build installers with <code class="mono">npm run build:win</code> (`.exe` NSIS + Portable) and <code class="mono">npm run build:mac</code> (`.dmg` + `.zip` Apple Silicon &amp; Intel Universal via GitHub Actions or Mac).
+          Launch <code class="mono">npm run dev</code> or the packaged installer (<code class="mono">ZynCloud Setup 2.0.0.exe</code> / <code class="mono">ZynCloud 2.0.0.exe</code> on Windows, and <code class="mono">.dmg</code> on macOS via GitHub Actions).
         </p>
         <div id="syncLogList" class="mono" style="font-size:12px; color:var(--ink-muted); max-height:180px; overflow-y:auto;"></div>
       </div>
@@ -365,7 +442,7 @@
       <div class="workspace-bar">
         <div>
           <h2 class="workspace-title">Storage Analytics</h2>
-          <p class="workspace-sub">Live breakdown of file volume, SHA-256 deduplication, and Telegram cloud mirroring.</p>
+          <p class="workspace-sub">Live breakdown of Telegram-hosted files, local cache state, and encryption count.</p>
         </div>
       </div>
       <div class="stats-grid" id="analyticsStatsGrid"></div>
@@ -376,44 +453,26 @@
     <section id="view-settings" class="view-panel">
       <div class="workspace-bar">
         <div>
-          <h2 class="workspace-title">Settings &amp; Telegram Cloud</h2>
-          <p class="workspace-sub">Manage your Telegram account session, Bot Cloud Channel bridge, tray behavior, and vault backups.</p>
+          <h2 class="workspace-title">Settings &amp; Telegram Account</h2>
+          <p class="workspace-sub">Manage your Telegram single-account storage session, Telegram-only storage behavior, and desktop preferences.</p>
         </div>
       </div>
 
       <div class="bento-grid" style="grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));">
         <div class="panel-card">
-          <h3 style="margin:0 0 10px;">Telegram Account Connection (Saved Messages)</h3>
+          <h3 style="margin:0 0 10px;">Connected Telegram Account</h3>
           <p style="margin:0 0 14px; font-size:13px; color:var(--ink-muted); line-height:1.55;">
-            Sign in with your own Telegram account via MTProto OTP verification to upload and retrieve unlimited encrypted backups inside your personal <strong>Saved Messages</strong>.
+            Sign in once with your Phone + OTP to store all uploaded ZynCloud files directly inside your Telegram <strong>Saved Messages</strong>.
           </p>
           <div id="settingsTgAccountSummary" class="tg-summary-box">
-            Not connected yet. Click below to sign in with Phone + OTP or Bot Token.
+            Not connected yet. Sign in to store files in your Telegram account.
           </div>
-          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;">
-            <button id="settingsOpenTgModalBtn" type="button" class="cs-btn cs-btn-sm cs-btn-primary">Manage Telegram Login</button>
-          </div>
-        </div>
-
-        <div class="panel-card">
-          <h3 style="margin:0 0 10px;">Telegram Bot Channel Bridge (Web &amp; Desktop)</h3>
-          <p style="margin:0 0 14px; font-size:13px; color:var(--ink-muted);">
-            Alternative / team mode: pair a <code class="mono">@BotFather</code> token + private Channel ID so uploads mirror automatically to Telegram.
-          </p>
-          <div style="display:flex; flex-direction:column; gap:10px;">
-            <label style="font-size:12px; font-weight:600; color:var(--ink-muted);">Telegram Bot Token</label>
-            <input id="tgTokenInput" class="cs-input" type="password" placeholder="123456:ABC-DEF..." />
-            <label style="font-size:12px; font-weight:600; color:var(--ink-muted);">Target Chat / Channel ID</label>
-            <input id="tgChatInput" class="cs-input" type="text" placeholder="-1001234567890" />
-            <label style="display:flex; align-items:center; gap:8px; font-size:13px; margin-top:4px; cursor:pointer;">
-              <input id="tgAutoMirrorCheck" type="checkbox" />
-              <span>Automatically mirror new uploads to Telegram</span>
-            </label>
-            <div style="display:flex; gap:8px; margin-top:6px;">
-              <button id="saveTgBtn" type="button" class="cs-btn cs-btn-sm cs-btn-primary">Save Bridge</button>
-              <button id="testTgBtn" type="button" class="cs-btn cs-btn-sm cs-btn-secondary">Test Bot Connection</button>
-            </div>
-            <div id="tgTestResult" style="font-size:12px; color:var(--ink-muted);"></div>
+          <label style="display:flex; align-items:center; gap:8px; font-size:13px; cursor:pointer; margin-top:12px;">
+            <input id="settingsTgOnlyCheck" type="checkbox" checked />
+            <span>Telegram-Only Storage (purge local cache copy after Telegram upload)</span>
+          </label>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:14px;">
+            <button id="settingsOpenTgModalBtn" type="button" class="cs-btn cs-btn-sm cs-btn-primary">Connect / Manage Telegram</button>
           </div>
         </div>
 
@@ -430,8 +489,8 @@
             </label>
             <hr style="border:none; border-top:1px solid var(--ring);" />
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
-              <button id="exportManifestBtn" type="button" class="cs-btn cs-btn-sm cs-btn-secondary">Export Vault Index (JSON)</button>
-              <button id="resetDemoBtn" type="button" class="cs-btn cs-btn-sm cs-btn-secondary">Restore Starter Samples</button>
+              <button id="exportManifestBtn" type="button" class="cs-btn cs-btn-sm cs-btn-secondary">Export Drive Index (JSON)</button>
+              <button id="resetDemoBtn" type="button" class="cs-btn cs-btn-sm cs-btn-secondary">Load Starter Samples</button>
             </div>
           </div>
         </div>
@@ -439,150 +498,143 @@
     </section>
   </main>
 
-  <!-- CleanShot-Inspired Dark Obsidian Footer -->
+  <!-- CleanShot-Inspired Structured Footer -->
   <footer class="cs-footer">
     <div class="cs-footer-inner">
-      <div style="display:flex; align-items:center; gap:12px;">
-        <img src="./assets/zyncloud-logo.svg" alt="ZynCloud" style="width:36px; height:36px; border-radius:10px;" />
-        <div>
-          <div style="font-weight:700; font-size:16px;">ZynCloud</div>
-          <div style="font-size:12px; color:rgba(255,255,255,0.66);">
-            Crafted by Praneeth Reddy Illuru · Windows, macOS &amp; Web
+      <div class="footer-brand-block">
+        <div style="display:flex; align-items:center; gap:12px;">
+          <img src="./assets/zyncloud-logo.svg" alt="ZynCloud" style="width:38px; height:38px; border-radius:10px;" />
+          <div>
+            <div style="font-weight:750; font-size:17px;">ZynCloud</div>
+            <div style="font-size:12.5px; color:rgba(255,255,255,0.68);">
+              Crafted by Praneeth Reddy Illuru · Windows, macOS &amp; Web
+            </div>
           </div>
         </div>
+        <p class="footer-tagline">
+          Turn your personal Telegram account into a fast, searchable, encrypted private cloud drive — with zero artificial file caps or storage subscriptions.
+        </p>
       </div>
-      <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
-        <span class="glass-pill">Telegram MTProto + Bot Cloud</span>
-        <span class="glass-pill">AES-256-GCM Zero-Knowledge</span>
-        <span class="glass-pill">MIT Licensed</span>
+
+      <div class="footer-columns">
+        <div class="footer-col">
+          <div class="footer-col-title">Workspace</div>
+          <button type="button" class="footer-link" data-jump="overview">Overview</button>
+          <button type="button" class="footer-link" data-jump="drive">My Drive</button>
+          <button type="button" class="footer-link" data-jump="gallery">Media Gallery</button>
+          <button type="button" class="footer-link" data-jump="vault">Encrypted Vault</button>
+        </div>
+
+        <div class="footer-col">
+          <div class="footer-col-title">Telegram Cloud</div>
+          <button type="button" class="footer-link" id="footerConnectTgLink">Account Sign-In (OTP)</button>
+          <button type="button" class="footer-link" id="footerSyncSavedLink">Saved Messages Sync</button>
+          <button type="button" class="footer-link" data-jump="analytics">Storage Analytics</button>
+          <button type="button" class="footer-link" data-jump="settings">Cloud Settings</button>
+        </div>
+
+        <div class="footer-col">
+          <div class="footer-col-title">Desktop &amp; Tools</div>
+          <button type="button" class="footer-link" data-jump="sync">Win &amp; Mac Auto-Sync</button>
+          <button type="button" class="footer-link" id="footerCmdLink">Command Palette (⌘K)</button>
+          <button type="button" class="footer-link" id="footerGithubLink">GitHub Repository</button>
+          <button type="button" class="footer-link" id="footerNoteLink">+ Create Cloud Note</button>
+        </div>
       </div>
+    </div>
+
+    <div class="cs-footer-bottom">
+      <span>© 2026 ZynCloud · Praneeth Reddy Illuru</span>
+      <span>Powered by Your Telegram Saved Messages · MIT License</span>
     </div>
   </footer>
 
-  <!-- Telegram Connect / Account Login Modal -->
+  <!-- Telegram Single-Account Login & Sync Modal -->
   <div id="tgAuthModal" class="modal-backdrop">
     <div class="modal-box" style="max-width: 560px;">
       <div class="modal-head">
         <div style="display:flex; align-items:center; gap:10px;">
           <span class="icon-badge" style="width:34px; height:34px; font-size:16px;">✈</span>
           <div>
-            <strong style="font-size:17px; display:block;">Connect Telegram Cloud</strong>
-            <span style="font-size:12px; color:var(--ink-muted);">Unlimited private storage via your own Telegram account or bot</span>
+            <strong style="font-size:17px; display:block;">Telegram Account Storage</strong>
+            <span style="font-size:12px; color:var(--ink-muted);">All ZynCloud files are stored directly inside your own Telegram account</span>
           </div>
         </div>
         <button id="closeTgModalBtn" type="button" class="cs-btn cs-btn-sm cs-btn-secondary">Close</button>
       </div>
 
-      <div class="segmented-tabs" role="tablist">
-        <button id="tgSegAccountBtn" type="button" class="seg-tab active">Account Login (Phone OTP)</button>
-        <button id="tgSegBotBtn" type="button" class="seg-tab">Bot Token + Channel</button>
+      <div id="tgAccountConnectedCard" class="tg-connected-card" style="display:none;">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap;">
+          <div>
+            <div style="font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.05em; color:var(--success);">
+              ● Connected Account
+            </div>
+            <div id="tgConnectedIdentity" style="font-size:17px; font-weight:750; margin-top:4px;">Account Name</div>
+            <div id="tgConnectedSub" class="mono" style="font-size:12px; color:var(--ink-muted); margin-top:2px;">Saved Messages ("me")</div>
+          </div>
+          <button id="tgLogoutBtn" type="button" class="cs-btn cs-btn-sm cs-btn-secondary" style="color:var(--danger);">
+            Sign Out
+          </button>
+        </div>
+        <hr style="border:none; border-top:1px solid var(--ring); margin:14px 0;" />
+        <label style="display:flex; align-items:center; gap:8px; font-size:13px; cursor:pointer; margin-bottom:12px;">
+          <input id="tgAccountOnlyModalCheck" type="checkbox" checked />
+          <span>Store uploads in Telegram Account only (save local disk space)</span>
+        </label>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button id="tgImportSavedBtn" type="button" class="cs-btn cs-btn-sm cs-btn-primary">Sync Files from Saved Messages</button>
+        </div>
+        <div id="tgSavedList" style="margin-top:12px; display:flex; flex-direction:column; gap:8px; max-height:220px; overflow-y:auto;"></div>
       </div>
 
-      <!-- Panel A: Account Phone MTProto Login -->
-      <div id="tgAuthPanelAccount" class="tg-auth-pane">
-        <div id="tgAccountConnectedCard" class="tg-connected-card" style="display:none;">
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap;">
-            <div>
-              <div style="font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.05em; color:var(--success);">
-                ● Telegram Account Connected
-              </div>
-              <div id="tgConnectedIdentity" style="font-size:16px; font-weight:700; margin-top:4px;">User</div>
-              <div id="tgConnectedSub" class="mono" style="font-size:12px; color:var(--ink-muted); margin-top:2px;">Saved Messages Ready</div>
-            </div>
-            <button id="tgLogoutBtn" type="button" class="cs-btn cs-btn-sm cs-btn-secondary" style="color:var(--danger);">
-              Disconnect
-            </button>
-          </div>
-          <hr style="border:none; border-top:1px solid var(--ring); margin:14px 0;" />
-          <label style="display:flex; align-items:center; gap:8px; font-size:13px; cursor:pointer; margin-bottom:12px;">
-            <input id="tgAccountAutoMirrorCheck" type="checkbox" />
-            <span>Auto-mirror every ZynCloud upload directly to <strong>Saved Messages</strong></span>
-          </label>
-          <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <button id="tgImportSavedBtn" type="button" class="cs-btn cs-btn-sm cs-btn-primary">Load Recent Saved Messages Files</button>
-          </div>
-          <div id="tgSavedList" style="margin-top:12px; display:flex; flex-direction:column; gap:8px; max-height:200px; overflow-y:auto;"></div>
+      <div id="tgAccountLoginForm">
+        <div style="font-size:12.5px; color:var(--ink-muted); line-height:1.55; margin-bottom:14px;">
+          Sign in with your Telegram phone number. Get your one-time API ID &amp; API Hash at
+          <button id="openMyTelegramBtn" type="button" class="inline-link-btn">my.telegram.org/apps</button>.
+          Once signed in, your account name appears in the top bar and every upload goes directly into your private <strong>Saved Messages</strong>.
         </div>
 
-        <div id="tgAccountLoginForm">
-          <div id="tgWebNotice" class="tg-info-banner" style="display:none;">
-            Direct Phone MTProto login runs natively inside the <strong>ZynCloud Windows / macOS Desktop App</strong>. In browser preview, use the <strong>Bot Token + Channel</strong> tab or launch <code class="mono">npm run dev</code> / the Windows installer!
-          </div>
-
-          <div style="font-size:12px; color:var(--ink-muted); line-height:1.5; margin-bottom:12px;">
-            Get free Telegram API credentials in 30 seconds at
-            <button id="openMyTelegramBtn" type="button" class="inline-link-btn">my.telegram.org/apps</button>.
-            Your session stays 100% local on your machine.
-          </div>
-
-          <div style="display:grid; grid-template-columns: 1fr 1.6fr; gap:10px; margin-bottom:10px;">
-            <div>
-              <label class="field-lbl">API ID</label>
-              <input id="tgApiIdInput" class="cs-input" type="text" placeholder="12345678" style="width:100%;" />
-            </div>
-            <div>
-              <label class="field-lbl">API Hash</label>
-              <input id="tgApiHashInput" class="cs-input" type="password" placeholder="a1b2c3d4e5f6..." style="width:100%;" />
-            </div>
-          </div>
-
-          <div style="margin-bottom:12px;">
-            <label class="field-lbl">Phone Number (with country code)</label>
-            <div style="display:flex; gap:8px;">
-              <input id="tgPhoneInput" class="cs-input" type="tel" placeholder="+1 555 234 5678" style="flex:1;" />
-              <button id="tgSendOtpBtn" type="button" class="cs-btn cs-btn-sm cs-btn-primary">Send OTP</button>
-            </div>
-          </div>
-
-          <div id="tgOtpStepBox" class="tg-otp-box" style="display:none;">
-            <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px; margin-bottom:10px;">
-              <div>
-                <label class="field-lbl">Verification Code (OTP)</label>
-                <input id="tgOtpCodeInput" class="cs-input mono" type="text" placeholder="12345" style="width:100%;" />
-              </div>
-              <div>
-                <label class="field-lbl">2FA Password (if enabled)</label>
-                <input id="tg2faPassInput" class="cs-input" type="password" placeholder="Optional 2FA" style="width:100%;" />
-              </div>
-            </div>
-            <button id="tgVerifyOtpBtn" type="button" class="cs-btn cs-btn-sm cs-btn-primary" style="width:100%;">
-              Verify Code &amp; Connect Account
-            </button>
-          </div>
-
-          <div id="tgAccountStatusMsg" style="font-size:12px; color:var(--ink-muted); margin-top:10px;"></div>
-        </div>
-      </div>
-
-      <!-- Panel B: Bot Token Bridge -->
-      <div id="tgAuthPanelBot" class="tg-auth-pane" style="display:none;">
-        <p style="margin:0 0 12px; font-size:13px; color:var(--ink-muted); line-height:1.5;">
-          Works in both <strong>Web Browser</strong> and <strong>Desktop App</strong>. Create a bot via <code class="mono">@BotFather</code>, make it Admin in your private storage channel, and save below:
-        </p>
-        <div style="display:flex; flex-direction:column; gap:10px;">
+        <div style="display:grid; grid-template-columns: 1fr 1.6fr; gap:10px; margin-bottom:10px;">
           <div>
-            <label class="field-lbl">Bot Token</label>
-            <input id="modalBotTokenInput" class="cs-input" type="password" placeholder="123456789:AAH..." style="width:100%;" />
+            <label class="field-lbl">API ID</label>
+            <input id="tgApiIdInput" class="cs-input" type="text" placeholder="12345678" style="width:100%;" />
           </div>
           <div>
-            <label class="field-lbl">Private Channel / Chat ID</label>
-            <input id="modalBotChatInput" class="cs-input" type="text" placeholder="-1001234567890" style="width:100%;" />
+            <label class="field-lbl">API Hash</label>
+            <input id="tgApiHashInput" class="cs-input" type="password" placeholder="a1b2c3d4e5f6..." style="width:100%;" />
           </div>
-          <label style="display:flex; align-items:center; gap:8px; font-size:13px; cursor:pointer;">
-            <input id="modalBotMirrorCheck" type="checkbox" />
-            <span>Auto-mirror all new uploads to this Telegram Channel</span>
-          </label>
-          <div style="display:flex; gap:8px; margin-top:4px;">
-            <button id="modalSaveBotBtn" type="button" class="cs-btn cs-btn-sm cs-btn-primary">Save &amp; Connect Bot</button>
-            <button id="modalTestBotBtn" type="button" class="cs-btn cs-btn-sm cs-btn-secondary">Test Bot (`getMe`)</button>
-          </div>
-          <div id="modalBotStatusMsg" style="font-size:12px; color:var(--ink-muted);"></div>
         </div>
+
+        <div style="margin-bottom:12px;">
+          <label class="field-lbl">Phone Number (with country code)</label>
+          <div style="display:flex; gap:8px;">
+            <input id="tgPhoneInput" class="cs-input" type="tel" placeholder="+91 98765 43210" style="flex:1;" />
+            <button id="tgSendOtpBtn" type="button" class="cs-btn cs-btn-sm cs-btn-primary">Send OTP</button>
+          </div>
+        </div>
+
+        <div id="tgOtpStepBox" class="tg-otp-box" style="display:none;">
+          <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px; margin-bottom:10px;">
+            <div>
+              <label class="field-lbl">Verification Code (OTP)</label>
+              <input id="tgOtpCodeInput" class="cs-input mono" type="text" placeholder="12345" style="width:100%;" />
+            </div>
+            <div>
+              <label class="field-lbl">2FA Password (if enabled)</label>
+              <input id="tg2faPassInput" class="cs-input" type="password" placeholder="Optional 2FA" style="width:100%;" />
+            </div>
+          </div>
+          <button id="tgVerifyOtpBtn" type="button" class="cs-btn cs-btn-sm cs-btn-primary" style="width:100%;">
+            Verify &amp; Sign In
+          </button>
+        </div>
+
+        <div id="tgAccountStatusMsg" style="font-size:12px; color:var(--ink-muted); margin-top:10px;"></div>
       </div>
     </div>
   </div>
 
-  <!-- File Preview / Encrypt Modal -->
+  <!-- Create Note / Rename / Move / File Preview Modal -->
   <div id="previewModal" class="modal-backdrop">
     <div class="modal-box">
       <div class="modal-head">
@@ -600,7 +652,7 @@
         <strong style="font-size:15px;">Quick Search &amp; Commands</strong>
         <button id="closeCmdBtn" type="button" class="cs-btn cs-btn-sm cs-btn-ghost">Esc</button>
       </div>
-      <input id="cmdInput" class="cs-input" type="search" placeholder="Type a file name, view (drive, vault, sync), or Connect Telegram..." style="width:100%; margin-bottom:12px;" />
+      <input id="cmdInput" class="cs-input" type="search" placeholder="Search files, folders, themes, or Connect Telegram..." style="width:100%; margin-bottom:12px;" />
       <div id="cmdResults" style="display:flex; flex-direction:column; gap:6px; max-height:280px; overflow-y:auto;"></div>
     </div>
   </div>
