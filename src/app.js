@@ -333,6 +333,9 @@
     document.querySelectorAll(".cs-nav-tab").forEach((el) => el.classList.toggle("active", el.dataset.tab === tab));
     document.querySelectorAll(".view-panel").forEach((el) => el.classList.toggle("active", el.id === `view-${tab}`));
     renderAll();
+    if (window.scrollY > 40) {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
   }
 
   // ---------- Telegram Single-Account State & Auth UI ----------
@@ -612,7 +615,7 @@
     else renderAll();
   }
 
-  // ---------- Google Drive Modals (New Note, Rename, Move, Share) ----------
+  // ---------- ZynCloud Drive Modals (New Note, Rename, Move, Share) ----------
   function openCreateNoteModal() {
     const modal = document.getElementById("previewModal");
     document.getElementById("modalTitle").textContent = "New Cloud Note (.md)";
@@ -1426,7 +1429,7 @@
       e.target.value = "";
     });
 
-    // + New Google Drive Menu
+    // + New Cloud Drive Menu
     document.getElementById("newMenuBtn").addEventListener("click", (e) => {
       e.stopPropagation();
       document.getElementById("newDropdown").classList.toggle("open");
