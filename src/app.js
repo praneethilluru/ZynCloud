@@ -1544,7 +1544,7 @@
     // Footer Links
     document.getElementById("footerCmdLink").addEventListener("click", openCmdPalette);
     document.getElementById("footerGithubLink").addEventListener("click", () => {
-      const url = "https://github.com/praneethilluru/UnlimCloud";
+      const url = "https://github.com/praneethilluru/ZynCloud";
       if (isDesktop) void desktop.openExternal(url);
       else window.open(url, "_blank", "noopener");
     });

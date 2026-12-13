@@ -84,8 +84,8 @@ An unlimited private cloud workspace &amp; encrypted desktop drive powered by yo
 
 ```bash
 # 1. Clone your repository
-git clone https://github.com/praneethilluru/UnlimCloud.git
-cd UnlimCloud
+git clone https://github.com/praneethilluru/ZynCloud.git
+cd ZynCloud
 
 # 2. Install dependencies
 npm install

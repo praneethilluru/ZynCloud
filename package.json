@@ -8,15 +8,15 @@
   "author": "Praneeth Reddy Illuru",
   "license": "GPL-3.0",
   "main": "electron/main.cjs",
-  "homepage": "https://github.com/praneethilluru/UnlimCloud",
+  "homepage": "https://github.com/praneethilluru/ZynCloud",
   "scripts": {
     "web": "node scripts/serve-web.mjs",
     "dev": "electron .",
     "start": "electron .",
     "pack": "electron-builder --dir",
-    "build:win": "electron-builder --win nsis portable",
-    "build:mac": "electron-builder --mac dmg zip",
-    "build:all": "electron-builder -mw",
+    "build:win": "electron-builder --win nsis portable --publish never",
+    "build:mac": "electron-builder --mac dmg zip --publish never",
+    "build:all": "electron-builder -mw --publish never",
     "icons": "node scripts/check-assets.mjs"
   },
   "build": {
@@ -63,9 +63,7 @@
         {
           "target": "dmg",
           "arch": [
-            "universal",
-            "arm64",
-            "x64"
+            "universal"
           ]
         },
         {

@@ -2,6 +2,8 @@ name: Build Windows & macOS Desktop Apps
 
 on:
   push:
+    branches:
+      - main
     tags:
       - "v*"
   workflow_dispatch:
@@ -30,14 +32,44 @@ jobs:
           node-version: "22"
 
       - name: Install dependencies
-        run: npm install
+        run: npm ci
 
       - name: Package ${{ matrix.os }} installer
         run: ${{ matrix.cmd }}
+
+      - name: Collect release binaries
+        shell: bash
+        run: |
+          mkdir -p upload-assets
+          shopt -s nullglob
+          for f in release/*.exe release/*.dmg release/*.zip release/*.blockmap release/latest*.yml; do
+            cp "$f" upload-assets/
+          done
+          ls -lh upload-assets/
 
       - name: Upload installer artifacts
         uses: actions/upload-artifact@v4
         with:
           name: zyncloud-${{ matrix.os }}
-          path: release/*
-          if-no-files-found: ignore
+          path: upload-assets/*
+          if-no-files-found: error
+
+  publish-release:
+    needs: build-desktop
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+
+      - name: Attach installers to GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          if gh release view "$TAG" --repo "${{ github.repository }}" >/dev/null 2>&1; then
+            gh release upload "$TAG" artifacts/*/* --clobber --repo "${{ github.repository }}"
+          else
+            gh release create "$TAG" artifacts/*/* --title "ZynCloud $TAG" --generate-notes --repo "${{ github.repository }}"
+          fi
